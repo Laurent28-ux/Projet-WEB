@@ -1,9 +1,10 @@
+<?php session_start(); ?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Click & Go - Accueil</title>
+  <title>Click &amp; Go - Accueil</title>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 
@@ -105,7 +106,7 @@
 
   <!-- ===== EN-TÊTE ===== -->
   <header>
-    <a href="index.php"><img class="logo-image" src="img/logo.jpg" alt="Click & Go"></a>
+    <a href="index.php"><img class="logo-image" src="img/logo.jpg" alt="Click &amp; Go"></a>
     <nav>
       <a class="actif" href="index.php">Accueil</a>
       <a href="offres.php">Explorer</a>
@@ -114,8 +115,7 @@
       <a href="a-propos.php">À propos</a>
     </nav>
     <div class="compte">
-      <a class="bouton bouton-contour" href="login.php">Se connecter</a>
-      <a class="bouton bouton-plein" href="inscription.php">S'inscrire</a>
+      <?php include 'navbar_auth.php'; ?>
     </div>
   </header>
 
@@ -286,7 +286,7 @@
 
   <!-- ===== AVANTAGES ===== -->
   <section class="section fond-clair">
-    <h2>Pourquoi Click & Go ?</h2>
+    <h2>Pourquoi Click &amp; Go ?</h2>
     <div class="grille">
       <div class="bloc">
         <h3>Réservation immédiate</h3>
@@ -339,7 +339,7 @@
   <footer>
     <div class="colonnes">
       <div>
-        <a href="index.php"><img class="logo-image" src="img/logo.jpg" alt="Click & Go"></a>
+        <a href="index.php"><img class="logo-image" src="img/logo.jpg" alt="Click &amp; Go"></a>
         <p>Le monde à portée de clic.</p>
       </div>
       <div>
@@ -356,71 +356,76 @@
         <a href="a-propos.php">À propos et contact</a>
       </div>
     </div>
-    <p class="copyright">© 2026 Click & Go</p>
+    <p class="copyright">© 2026 Click &amp; Go</p>
   </footer>
 
-  <!-- ===== JAVASCRIPT DES ANIMATIONS (intégré) ===== -->
+  <!-- ===== JAVASCRIPT (intégré) ===== -->
   <script>
     (function () {
       var racine = document.documentElement;
-      var reduireMouvement = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var animer = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      // Si le visiteur préfère moins d'animations, on ne fait rien
-      if (reduireMouvement) return;
+      /* ====== ANIMATIONS : désactivées si le visiteur préfère moins de mouvement ====== */
+      if (animer) {
+        // La classe "js" permet au CSS de cacher les éléments à révéler
+        racine.classList.add('js');
 
-      // La classe "js" permet au CSS de cacher les éléments à révéler
-      racine.classList.add('js');
-
-      // ---------- 1. Entrée du bandeau ----------
-      requestAnimationFrame(function () {
+        // ---------- 1. Entrée du bandeau ----------
         requestAnimationFrame(function () {
-          racine.classList.add('page-chargee');
+          requestAnimationFrame(function () {
+            racine.classList.add('page-chargee');
+          });
         });
-      });
 
-      // ---------- 2. En-tête : ombre au défilement ----------
-      var entete = document.querySelector('header');
-      function majEntete() {
-        entete.classList.toggle('entete-scroll', window.scrollY > 10);
-      }
-      window.addEventListener('scroll', majEntete, { passive: true });
-      majEntete();
+        // ---------- 2. En-tête : ombre au défilement ----------
+        var entete = document.querySelector('header');
+        function majEntete() {
+          entete.classList.toggle('entete-scroll', window.scrollY > 10);
+        }
+        window.addEventListener('scroll', majEntete, { passive: true });
+        majEntete();
 
-      // ---------- 3. Apparition des cartes au défilement ----------
-      var cibles = document.querySelectorAll('.destination, .carte, .bloc, .newsletter');
+        // ---------- 3. Apparition des cartes au défilement ----------
+        if ('IntersectionObserver' in window) {
+          var cibles = document.querySelectorAll('.destination, .carte, .bloc, .newsletter');
 
-      // Décalage progressif dans chaque grille
-      document.querySelectorAll('.grille').forEach(function (grille) {
-        grille.querySelectorAll('.destination, .carte, .bloc').forEach(function (el, i) {
-          el.style.setProperty('--delai', (i * 90) + 'ms');
-        });
-      });
+          // Décalage progressif dans chaque grille
+          document.querySelectorAll('.grille').forEach(function (grille) {
+            grille.querySelectorAll('.destination, .carte, .bloc').forEach(function (el, i) {
+              el.style.setProperty('--delai', (i * 90) + 'ms');
+            });
+          });
 
-      cibles.forEach(function (el) { el.classList.add('a-reveler'); });
+          cibles.forEach(function (el) { el.classList.add('a-reveler'); });
 
-      var observateur = new IntersectionObserver(function (entrees) {
-        entrees.forEach(function (entree) {
-          if (entree.isIntersecting) {
-            var carte = entree.target;
-            carte.classList.add('visible');
-            carte.addEventListener('transitionend', function fin(ev) {
-              if (ev.target === carte && ev.propertyName === 'opacity') {
-                carte.classList.add('revele-fini');
-                carte.removeEventListener('transitionend', fin);
+          var observateur = new IntersectionObserver(function (entrees) {
+            entrees.forEach(function (entree) {
+              if (entree.isIntersecting) {
+                var carte = entree.target;
+                carte.classList.add('visible');
+                carte.addEventListener('transitionend', function fin(ev) {
+                  if (ev.target === carte && ev.propertyName === 'opacity') {
+                    carte.classList.add('revele-fini');
+                    carte.removeEventListener('transitionend', fin);
+                  }
+                });
+                observateur.unobserve(carte);
               }
             });
-            observateur.unobserve(carte);
-          }
-        });
-      }, { threshold: 0.15 });
+          }, { threshold: 0.15 });
 
-      cibles.forEach(function (el) { observateur.observe(el); });
+          cibles.forEach(function (el) { observateur.observe(el); });
+        }
+      }
+
+      /* ====== FONCTIONNEL : toujours actif ====== */
 
       // ---------- 4. Recherche : retour ≥ départ ----------
       var depart = document.querySelector('input[name="depart"]');
       var retour = document.querySelector('input[name="retour"]');
       if (depart && retour) {
-        var aujourdhui = new Date().toISOString().split('T')[0];
+        // Date du jour dans le fuseau du visiteur, au format AAAA-MM-JJ
+        var aujourdhui = new Date().toLocaleDateString('en-CA');
         depart.min = aujourdhui;
         retour.min = aujourdhui;
 
@@ -436,10 +441,17 @@
       // ---------- 5. Bouton « Rechercher » ----------
       var formRecherche = document.querySelector('.recherche');
       if (formRecherche) {
+        var boutonRecherche = formRecherche.querySelector('button[type="submit"]');
+
         formRecherche.addEventListener('submit', function () {
-          var bouton = formRecherche.querySelector('button[type="submit"]');
-          bouton.classList.add('en-cours');
-          bouton.textContent = 'Recherche…';
+          boutonRecherche.classList.add('en-cours');
+          boutonRecherche.textContent = 'Recherche…';
+        });
+
+        // Retour arrière du navigateur : on remet le bouton à son état normal
+        window.addEventListener('pageshow', function () {
+          boutonRecherche.classList.remove('en-cours');
+          boutonRecherche.textContent = 'Rechercher';
         });
       }
 
