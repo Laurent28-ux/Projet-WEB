@@ -485,7 +485,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </form>
 
         <div class="login-footer">
-            Vous avez déjà un compte ? <a href="connexion.php">Se connecter</a>
+            Vous avez déjà un compte ? <a href="login.php">Se connecter</a>
         </div>
     </div>
 
