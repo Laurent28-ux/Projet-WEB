@@ -26,7 +26,7 @@ $nomCli = $_SESSION['user_nom'] ?? '';
 if (empty($_SESSION['csrf'])) { $_SESSION['csrf'] = bin2hex(random_bytes(16)); }
 $flash = $_SESSION['flash'] ?? ''; unset($_SESSION['flash']);
 
-$resas = []; $profil = []; $erreurDb = '';
+$resas = []; $profil = []; $voyageurs = []; $erreurDb = '';
 $now = time(); $today = strtotime('today');
 
 try {
@@ -43,11 +43,46 @@ try {
         header('Location: espace_client.php#reservations'); exit();
     }
 
+    // Confirmation d'une réservation, ajout / suppression d'un voyageur
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array($_POST['action'] ?? '', ['confirmer', 'ajouter_voyageur', 'supprimer_voyageur'], true)) {
+        $act = $_POST['action']; $retour = 'reservations';
+        if (hash_equals($_SESSION['csrf'], (string)($_POST['csrf'] ?? ''))) {
+            if ($act === 'confirmer') {
+                $pdo->beginTransaction();
+                $st = $pdo->prepare("UPDATE paiement p JOIN reservation r ON r.idpaiement = p.idpaiement
+                    SET p.statut = 'Paye', p.date_paiement = NOW()
+                    WHERE r.idreservation = :r AND r.idclient = :c AND r.statut = 'En attente'");
+                $st->execute(['r' => $_POST['idreservation'] ?? '', 'c' => $idc]);
+                $st = $pdo->prepare("UPDATE reservation SET statut = 'Confirmee' WHERE idreservation = :r AND idclient = :c AND statut = 'En attente'");
+                $st->execute(['r' => $_POST['idreservation'] ?? '', 'c' => $idc]);
+                $pdo->commit();
+                if ($st->rowCount()) { $_SESSION['flash'] = "Réservation confirmée : vos documents de voyage et votre facture sont disponibles."; $retour = 'documents'; }
+                else { $_SESSION['flash'] = "Confirmation impossible."; }
+            } elseif ($act === 'ajouter_voyageur') {
+                $vp = trim((string)($_POST['prenom'] ?? '')); $vn = trim((string)($_POST['nom'] ?? '')); $vd = (string)($_POST['naissance'] ?? '');
+                $dOk = preg_match('/^\d{4}-\d{2}-\d{2}$/', $vd) && strtotime($vd) && $vd <= date('Y-m-d');
+                $nb = $pdo->prepare("SELECT COUNT(*) FROM voyageur WHERE idclient = :c"); $nb->execute(['c' => $idc]);
+                if ($vp === '' || $vn === '' || mb_strlen($vp) > 50 || mb_strlen($vn) > 50 || !$dOk) { $_SESSION['flash'] = "Veuillez renseigner un prénom, un nom et une date de naissance valides."; }
+                elseif ((int)$nb->fetchColumn() >= 20) { $_SESSION['flash'] = "Vous avez atteint la limite de 20 voyageurs."; }
+                else {
+                    $nid = 'V' . str_pad((string)((int)$pdo->query("SELECT COALESCE(MAX(CAST(SUBSTRING(idvoyageur, 2) AS UNSIGNED)), 0) FROM voyageur")->fetchColumn() + 1), 3, '0', STR_PAD_LEFT);
+                    $pdo->prepare("INSERT INTO voyageur (idvoyageur, idclient, prenom, nom, date_naissance) VALUES (?, ?, ?, ?, ?)")->execute([$nid, $idc, $vp, $vn, $vd]);
+                    $_SESSION['flash'] = "Voyageur enregistré.";
+                }
+                $retour = 'voyageurs';
+            } else {
+                $pdo->prepare("DELETE FROM voyageur WHERE idvoyageur = ? AND idclient = ?")->execute([$_POST['idvoyageur'] ?? '', $idc]);
+                $_SESSION['flash'] = "Voyageur supprimé."; $retour = 'voyageurs';
+            }
+        }
+        header('Location: espace_client.php#' . $retour); exit();
+    }
+
     $st = $pdo->prepare("SELECT nom, prenom, email, telephone, preferences FROM client WHERE idclient = :id");
     $st->execute(['id' => $idc]);
     $profil = $st->fetch() ?: [];
 
-    $st = $pdo->prepare("SELECT r.idreservation, r.datereservation, r.statut, r.montant_total,
+    $st = $pdo->prepare("SELECT r.*,
             p.statut AS pstatut, p.reference_paiement AS pref, p.date_paiement AS pdate,
             d.typedocument, d.dategeneration, d.fichier
         FROM reservation r
@@ -56,6 +91,12 @@ try {
         WHERE r.idclient = :id ORDER BY r.datereservation DESC");
     $st->execute(['id' => $idc]);
     foreach ($st->fetchAll() as $row) { $resas[(string)$row['idreservation']] = $row + ['pres' => []]; }
+
+    try {
+        $st = $pdo->prepare("SELECT idvoyageur, prenom, nom, date_naissance FROM voyageur WHERE idclient = :id ORDER BY nom, prenom");
+        $st->execute(['id' => $idc]);
+        $voyageurs = $st->fetchAll();
+    } catch (PDOException $ex) { error_log('Voyageurs : ' . $ex->getMessage()); }
 
     if ($resas) {
         $ids = array_map('strval', array_keys($resas));
@@ -84,7 +125,7 @@ try {
 $prio   = ['voyage' => 4, 'vol' => 3, 'hebergement' => 2, 'activite' => 1];
 $labels = ['voyage' => 'Voyage tout prêt', 'vol' => 'Vol', 'hebergement' => 'Hébergement', 'activite' => 'Activité'];
 $icons  = ['voyage' => 'fa-umbrella-beach', 'vol' => 'fa-plane-departure', 'hebergement' => 'fa-hotel', 'activite' => 'fa-ticket'];
-$carnets = []; $docs = [];
+$carnets = []; $docs = []; $enAttente = [];
 $nextId = null; $nextStart = null;
 $nbAvenir = 0; $totalSolde = 0;
 
@@ -121,7 +162,9 @@ foreach ($resas as $id => &$r) {
     }
     if (count($types) === 1 && isset($types['vol'])) $kind = 'Vol seul';
     if ($nbAct) $pills[] = $nbAct . ' activité' . ($nbAct > 1 ? 's' : '');
-    if ($voy)   array_unshift($pills, $voy . ' voyageur' . ($voy > 1 ? 's' : ''));
+    $nbv = (int)($r['nb_voyageurs'] ?? 0) ?: $voy;
+    if ($nbv)   array_unshift($pills, $nbv . ' voyageur' . ($nbv > 1 ? 's' : ''));
+    if (!empty($r['nb_nuits'])) $pills[] = (int)$r['nb_nuits'] . ' nuit' . ($r['nb_nuits'] > 1 ? 's' : '');
 
     [$sl, $sc] = statut($r['statut']);
     $paye  = in_array(norm($r['pstatut']), ['paye', 'payee'], true);
@@ -145,9 +188,11 @@ foreach ($resas as $id => &$r) {
            'jours' => $jours, 'dres' => strtotime($r['datereservation'])];
     $carnets[$id] = ['titre' => $title, 'ref' => 'CG-' . $id, 'dest' => $dest, 'quand' => $quand, 'steps' => $steps, 'programme' => $prog];
 
-    if ($r['fichier']) {
-        $docs[] = ['type' => $r['typedocument'], 'ref' => 'CG-' . $id, 'fichier' => $r['fichier'], 'date' => strtotime($r['dategeneration'])];
-    }
+    if ($sc === 'ok') {
+        $dd = strtotime($r['pdate'] ?: $r['datereservation']);
+        $docs[] = ['type' => 'Facture Click & Go', 'ref' => 'CG-' . $id, 'url' => 'document.php?id=' . urlencode($id) . '&type=facture', 'date' => $dd];
+        $docs[] = ['type' => 'Billets et vouchers', 'ref' => 'CG-' . $id, 'url' => 'document.php?id=' . urlencode($id) . '&type=billet', 'date' => $dd];
+    } elseif ($sc === 'wait') { $enAttente[] = 'CG-' . $id; }
     if ($upcoming) {
         $nbAvenir++;
         $totalSolde += $solde;
@@ -160,6 +205,7 @@ $next = $nextId !== null ? $resas[$nextId] : null;
 usort($docs, function ($a, $b) { return $b['date'] <=> $a['date']; });
 uasort($resas, function ($a, $b) {
     if ($a['upcoming'] !== $b['upcoming']) return $b['upcoming'] <=> $a['upcoming'];
+    if ($a['upcoming'] && $a['sc'] !== $b['sc']) return $a['sc'] === 'wait' ? -1 : ($b['sc'] === 'wait' ? 1 : 0);
     return $a['upcoming'] ? (($a['start'] ?? PHP_INT_MAX) <=> ($b['start'] ?? PHP_INT_MAX)) : ($b['dres'] <=> $a['dres']);
 });
 $initiales = mb_strtoupper(mb_substr($prenom, 0, 1) . mb_substr($nomCli, 0, 1));
@@ -248,7 +294,8 @@ dialog{border:0;border-radius:24px;padding:0;width:min(560px,92vw);box-shadow:0 
 .prog{background:#f4f6fc;border-radius:14px;padding:14px 16px;font-size:13px;color:var(--mut);line-height:1.6;margin-top:6px}
 #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,30px);background:#12104a;color:#fff;padding:13px 22px;border-radius:30px;font-size:14px;opacity:0;pointer-events:none;transition:.35s;z-index:50;box-shadow:0 14px 30px rgba(0,0,0,.25);max-width:90vw;text-align:center}#toast.on{opacity:1;transform:translate(-50%,0)}
 .rv{opacity:0;transform:translateY(16px);transition:opacity .5s ease var(--d,0ms),transform .5s ease var(--d,0ms)}.rv.in{opacity:1;transform:none}
-@media(max-width:900px){.layout{grid-template-columns:1fr}.side{position:static;flex-direction:row;overflow-x:auto}.side button,.side a{white-space:nowrap;width:auto}.side .out{margin:0}.top nav{display:none}.hero{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.resa{grid-template-columns:1fr}.photo{min-height:120px}.grid2{grid-template-columns:1fr}}
+.fv{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px;margin-bottom:18px}.fv input{padding:12px 14px;border:1.5px solid #e2e8f0;border-radius:12px;font-size:14px;background:#fff;width:100%}.lock{color:var(--mut)}.lock i{color:#b45309}
+@media(max-width:900px){.fv{grid-template-columns:1fr}.layout{grid-template-columns:1fr}.side{position:static;flex-direction:row;overflow-x:auto}.side button,.side a{white-space:nowrap;width:auto}.side .out{margin:0}.top nav{display:none}.hero{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.resa{grid-template-columns:1fr}.photo{min-height:120px}.grid2{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 </style>
 </head>
@@ -322,8 +369,9 @@ dialog{border:0;border-radius:24px;padding:0;width:min(560px,92vw);box-shadow:0 
             <?php if ($r['solde'] > 0): ?><span class="pill due">Solde à payer : <?= e(eur($r['solde'])) ?></span><?php elseif ($r['paye'] && $r['sc'] !== 'ko'): ?><span class="pill">Payé · <?= e(eur($r['montant_total'])) ?></span><?php endif; ?>
           </div>
           <div class="acts">
-            <button class="b p" data-carnet="<?= e($id) ?>">Carnet de voyage</button>
-            <?php if (isset($r['types']['vol'])): ?><button class="b" data-go="documents">Voir les billets</button><?php endif; ?>
+            <?php if ($r['sc'] === 'wait'): ?><button class="b p" data-confirmer="<?= e($id) ?>" data-ref="<?= e($r['ref']) ?>" data-montant="<?= e(eur($r['montant_total'])) ?>">Confirmer ma réservation</button><?php endif; ?>
+            <button class="b<?= $r['sc'] === 'wait' ? '' : ' p' ?>" data-carnet="<?= e($id) ?>">Carnet de voyage</button>
+            <?php if ($r['sc'] === 'ok'): ?><button class="b" data-go="documents">Documents et facture</button><?php endif; ?>
             <?php if ($r['upcoming']): ?>
               <?php if (isset($r['types']['voyage'])): ?><button class="b" data-soon>Ajouter une activité</button><?php endif; ?>
               <button class="b" data-soon>Modifier</button>
@@ -338,7 +386,7 @@ dialog{border:0;border-radius:24px;padding:0;width:min(560px,92vw);box-shadow:0 
       <div class="phead" style="margin-top:30px"><h2 style="font-size:22px">Documents récents</h2></div>
       <div class="box rv">
         <?php foreach (array_slice($docs, 0, 3) as $d): ?>
-          <div class="li"><span><?= e($d['type']) ?> – <?= e($d['ref']) ?></span><a href="documents/<?= e($d['fichier']) ?>" download>Télécharger</a></div>
+          <div class="li"><span><?= e($d['type']) ?> – <?= e($d['ref']) ?></span><a href="<?= e($d['url']) ?>" target="_blank">Ouvrir</a></div>
         <?php endforeach; ?>
         <?php if (!$docs): ?><div class="li"><span>Aucun document pour le moment.</span></div><?php endif; ?>
       </div>
@@ -348,15 +396,27 @@ dialog{border:0;border-radius:24px;padding:0;width:min(560px,92vw);box-shadow:0 
       <div class="phead"><h2>Documents de voyage</h2></div>
       <div class="box">
         <?php foreach ($docs as $d): ?>
-          <div class="li"><span><i class="fa-solid fa-file-pdf" style="color:var(--b)"></i> <?= e($d['type']) ?> – <?= e($d['ref']) ?><small>Généré le <?= e(dfr($d['date'])) ?> · <?= e($d['fichier']) ?></small></span><a href="documents/<?= e($d['fichier']) ?>" download>Télécharger</a></div>
+          <div class="li"><span><i class="fa-solid fa-file-pdf" style="color:var(--b)"></i> <?= e($d['type']) ?> – <?= e($d['ref']) ?><small>Disponible depuis le <?= e(dfr($d['date'])) ?> · à imprimer ou enregistrer en PDF</small></span><a href="<?= e($d['url']) ?>" target="_blank">Ouvrir</a></div>
         <?php endforeach; ?>
-        <?php if (!$docs): ?><div class="li"><span>Vos billets, vouchers et factures apparaîtront ici.</span></div><?php endif; ?>
+        <?php foreach ($enAttente as $ref): ?><div class="li lock"><span><i class="fa-solid fa-lock"></i> Billets, vouchers et facture – <?= e($ref) ?><small>Disponibles après la confirmation de la réservation</small></span></div><?php endforeach; ?>
+        <?php if (!$docs && !$enAttente): ?><div class="li"><span>Vos billets, vouchers et factures apparaîtront ici.</span></div><?php endif; ?>
       </div>
     </section>
 
     <section class="panel" id="p-voyageurs" hidden>
       <div class="phead"><h2>Voyageurs enregistrés</h2></div>
-      <div class="empty"><i class="fa-solid fa-users"></i><h3>Bientôt disponible</h3>Enregistrez vos proches pour réserver encore plus vite.</div>
+      <form method="POST" action="espace_client.php" class="fv">
+        <input type="hidden" name="action" value="ajouter_voyageur"><input type="hidden" name="csrf" value="<?= e($_SESSION['csrf']) ?>">
+        <input name="prenom" placeholder="Prénom" maxlength="50" required><input name="nom" placeholder="Nom" maxlength="50" required>
+        <input type="date" name="naissance" max="<?= date('Y-m-d') ?>" required><button class="b p" type="submit">Ajouter</button>
+      </form>
+      <div class="box">
+        <?php foreach ($voyageurs as $vo): $age = (int)date_diff(date_create($vo['date_naissance']), date_create('today'))->y; ?>
+          <div class="li"><span><i class="fa-solid fa-user" style="color:var(--b)"></i> <b><?= e($vo['prenom'] . ' ' . $vo['nom']) ?></b><small>Né(e) le <?= e(dfr(strtotime($vo['date_naissance']))) ?> · <?= $age ?> ans · <?= $age < 12 ? 'enfant' : 'adulte' ?></small></span>
+            <form method="POST" action="espace_client.php"><input type="hidden" name="action" value="supprimer_voyageur"><input type="hidden" name="csrf" value="<?= e($_SESSION['csrf']) ?>"><input type="hidden" name="idvoyageur" value="<?= e($vo['idvoyageur']) ?>"><button class="b l" type="submit">Supprimer</button></form></div>
+        <?php endforeach; ?>
+        <?php if (!$voyageurs): ?><div class="li"><span>Aucun voyageur enregistré. Ajoutez vos proches pour préparer vos voyages.</span></div><?php endif; ?>
+      </div>
     </section>
 
     <section class="panel" id="p-paiements" hidden>
@@ -408,6 +468,15 @@ dialog{border:0;border-radius:24px;padding:0;width:min(560px,92vw);box-shadow:0 
   </form>
 </dialog>
 
+<dialog id="confirm">
+  <form method="POST" action="espace_client.php">
+    <div class="dh"><h3>Confirmer cette réservation ?</h3><p id="cf-ref"></p></div>
+    <div class="dbody">Montant : <b id="cf-montant"></b>. Une fois confirmée, votre facture, vos billets et vos vouchers sont disponibles dans « Documents de voyage ».<br><small style="color:var(--mut)">Démonstration : le paiement est enregistré sans prélèvement réel.</small></div>
+    <input type="hidden" name="action" value="confirmer"><input type="hidden" name="csrf" value="<?= e($_SESSION['csrf']) ?>"><input type="hidden" name="idreservation" id="cf-id">
+    <div class="dfoot"><button type="button" class="b" data-close>Plus tard</button><button type="submit" class="b p">Confirmer</button></div>
+  </form>
+</dialog>
+
 <div id="toast" data-flash="<?= e($flash) ?>"></div>
 
 <script>
@@ -454,6 +523,7 @@ function carnet(id) {
 }
 $$('[data-carnet]').forEach(b => b.addEventListener('click', () => carnet(b.dataset.carnet)));
 $$('[data-annuler]').forEach(b => b.addEventListener('click', () => { $('#a-id').value = b.dataset.annuler; $('#a-ref').textContent = b.dataset.ref; $('#annul').showModal(); }));
+$$('[data-confirmer]').forEach(b => b.addEventListener('click', () => { $('#cf-id').value = b.dataset.confirmer; $('#cf-ref').textContent = b.dataset.ref; $('#cf-montant').textContent = b.dataset.montant; $('#confirm').showModal(); }));
 $$('[data-soon]').forEach(b => b.addEventListener('click', () => { toast('Pour modifier ce voyage, contactez un conseiller via « Aide et contact ».'); show('aide'); }));
 $$('dialog').forEach(d => {
   d.addEventListener('click', e => { if (e.target === d) d.close(); });

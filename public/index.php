@@ -110,7 +110,6 @@
     <nav>
       <a class="actif" href="index.php">Accueil</a>
       <a href="offres.php">Explorer</a>
-      <a href="destinations.php">Destinations</a>
       <a href="guides.php">Guides</a>
       <a href="a-propos.php">À propos</a>
     </nav>

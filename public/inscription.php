@@ -8,7 +8,7 @@ if (isset($_SESSION['user_id'])) {
 }
 
 /* ============================================================
-   CONFIGURATION — la même que dans connexion.php
+   CONFIGURATION — la même que dans login.php
    ============================================================ */
 // Connexion XAMPP par défaut : port 3306, utilisateur root, mot de passe vide
 $db_host = 'localhost';
@@ -16,6 +16,10 @@ $db_port = '3306';        // MAMP sur Mac : '8889'
 $db_name = 'clickgo';
 $db_user = 'root';
 $db_pass = '';            // MAMP sur Mac : 'root'
+
+// Page à rejoindre après l'inscription (pages du site uniquement)
+$redirect = (string)($_POST['redirect'] ?? $_GET['redirect'] ?? '');
+if (!preg_match('/^[a-z_]+\.php(\?[A-Za-z0-9=&_%.-]*)?$/', $redirect)) { $redirect = ''; }
 
 $erreur = '';
 
@@ -103,7 +107,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $_SESSION['user_email']  = $email;
                     $_SESSION['user_role']   = 'client';
 
-                    header('Location: index.php');
+                    header('Location: ' . ($redirect ?: 'index.php'));
                     exit();
                 }
             }
@@ -422,6 +426,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php endif; ?>
 
         <form action="inscription.php" method="POST">
+            <input type="hidden" name="redirect" value="<?php echo htmlspecialchars($redirect); ?>">
             <div class="name-row">
                 <div class="form-group">
                     <label for="prenom">Prénom</label>
@@ -485,7 +490,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </form>
 
         <div class="login-footer">
-            Vous avez déjà un compte ? <a href="login.php">Se connecter</a>
+            Vous avez déjà un compte ? <a href="login.php<?php echo $redirect ? '?redirect=' . urlencode($redirect) : ''; ?>">Se connecter</a>
         </div>
     </div>
 

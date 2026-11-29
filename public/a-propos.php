@@ -15,7 +15,6 @@
     <nav>
       <a href="index.php">Accueil</a>
       <a href="offres.php">Explorer</a>
-      <a href="destinations.php">Destinations</a>
       <a href="guides.php">Guides</a>
       <a class="actif" href="a-propos.php">À propos</a>
     </nav>

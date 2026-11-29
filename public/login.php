@@ -17,6 +17,10 @@ $db_name = 'clickgo';
 $db_user = 'root';
 $db_pass = '';            // MAMP sur Mac : 'root'
 
+// Page à rejoindre après la connexion (pages du site uniquement)
+$redirect = (string)($_POST['redirect'] ?? $_GET['redirect'] ?? '');
+if (!preg_match('/^[a-z_]+\.php(\?[A-Za-z0-9=&_%.-]*)?$/', $redirect)) { $redirect = ''; }
+
 $erreur = '';
 
 // Traitement du formulaire lors de la soumission
@@ -82,7 +86,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 session_regenerate_id(true);
                 $_SESSION = $session;
 
-                header('Location: ' . ($session['user_role'] === 'admin' ? 'accueil_admin.php' : 'index.php'));
+                header('Location: ' . ($session['user_role'] === 'admin' ? 'accueil_admin.php' : ($redirect ?: 'index.php')));
                 exit();
             }
 
@@ -395,6 +399,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php endif; ?>
 
         <form method="POST">
+            <input type="hidden" name="redirect" value="<?php echo htmlspecialchars($redirect); ?>">
             <div class="form-group">
                 <label for="email">Adresse e-mail</label>
                 <div class="input-wrapper">
@@ -428,7 +433,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </form>
 
         <div class="register-footer">
-            Pas encore de compte ? <a href="inscription.php">Créer un compte</a>
+            Pas encore de compte ? <a href="inscription.php<?php echo $redirect ? '?redirect=' . urlencode($redirect) : ''; ?>">Créer un compte</a>
         </div>
     </div>
 
