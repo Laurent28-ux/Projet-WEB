@@ -9,17 +9,17 @@
           <div class="footer-links">
             <h4>Navigation</h4>
             <ul>
-                <li><a href="../recherche/recherche.php">Accueil</a></li>
-                <li><a href="../recherche/recherche.php#results-title">Destinations</a></li>
-                <li><a href="../recherche/recherche.php#inspiration">Guides</a></li>
+                <li><a href="../accueil/index.php">Accueil</a></li>
+                <li><a href="../recherche/recherche.php">Explorer</a></li>
+                <li><a href="../accueil/guides.php">Guides</a></li>
             </ul>
           </div>
           <!-- Information -->
            <div class="footer-links">
             <h4>Informations</h4>
             <ul>
-                <li><a href="../recherche/recherche.php#about">À propos</a></li>
-                <li><a href="../recherche/recherche.php#privacy">Confidentialité</a></li>
+                <li><a href="../accueil/a-propos.php">À propos</a></li>
+                <li><a href="#">Confidentialité</a></li>
                 <li><a href="mailto:bonjour@clickandgo.fr">Nous contacter</a></li>
             </ul>
            </div>

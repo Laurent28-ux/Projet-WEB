@@ -14,8 +14,8 @@
     --shadow-card: 0 8px 24px rgb(29 51 98 / 7%);
     --radius-card: 18px;
     --radius-control: 11px;
-    --font-body: "DM Sans", "Segoe UI", sans-serif;
-    --font-heading: "Manrope", "DM Sans", sans-serif;
+    --font-body: 'DM Sans', Arial, sans-serif;
+    --font-heading: 'Playfair Display', Georgia, serif;
 }
 
 * {
@@ -85,9 +85,18 @@ h1,
 h2,
 h3,
 h4 {
-    color: var(--color-ink);
     font-family: var(--font-heading);
     line-height: 1.2;
+}
+
+h1,
+h2,
+h4 {
+    color: var(--color-ink);
+}
+
+h3 {
+    color: var(--color-white);
 }
 
 button,

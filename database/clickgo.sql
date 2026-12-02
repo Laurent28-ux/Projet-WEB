@@ -1,0 +1,898 @@
+-- phpMyAdmin SQL Dump
+-- version 5.2.1
+-- https://www.phpmyadmin.net/
+--
+-- Hôte : 127.0.0.1
+-- Généré le : mer. 02 déc. 2026 à 09:02
+-- Version du serveur : 10.4.32-MariaDB
+-- Version de PHP : 8.2.12
+
+SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
+START TRANSACTION;
+SET time_zone = "+00:00";
+
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8mb4 */;
+
+--
+-- Base de données : `clickgo`
+--
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `activite`
+--
+
+CREATE TABLE `activite` (
+  `idprestation` varchar(50) NOT NULL,
+  `categorie` varchar(50) NOT NULL,
+  `lieu` varchar(100) NOT NULL,
+  `duree` time NOT NULL,
+  `creneau` datetime NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Déchargement des données de la table `activite`
+--
+
+INSERT INTO `activite` (`idprestation`, `categorie`, `lieu`, `duree`, `creneau`) VALUES
+('P002', 'Culture', 'Tokyo', '02:00:00', '2026-12-12 14:00:00');
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `administrateur`
+--
+
+CREATE TABLE `administrateur` (
+  `idadmin` varchar(50) NOT NULL,
+  `nom` varchar(50) NOT NULL,
+  `email` varchar(50) NOT NULL,
+  `role` varchar(50) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `appliquer`
+--
+
+CREATE TABLE `appliquer` (
+  `idprestation` varchar(50) NOT NULL,
+  `idpromotion` varchar(50) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `article`
+--
+
+CREATE TABLE `article` (
+  `idarticle` varchar(50) NOT NULL,
+  `titre` varchar(50) NOT NULL,
+  `contenu` varchar(50) NOT NULL,
+  `datepublication` datetime NOT NULL,
+  `idadmin` varchar(50) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `avis`
+--
+
+CREATE TABLE `avis` (
+  `idavis` varchar(50) NOT NULL,
+  `note` float NOT NULL,
+  `commentaire` varchar(50) NOT NULL,
+  `dateavis` datetime NOT NULL,
+  `idclient` varchar(50) NOT NULL,
+  `idprestation` varchar(50) NOT NULL,
+  `idadmin` varchar(50) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `chambre`
+--
+
+CREATE TABLE `chambre` (
+  `idchambre` varchar(50) NOT NULL,
+  `idhotel` varchar(50) NOT NULL,
+  `type_chambre` varchar(50) NOT NULL,
+  `capacite` int(11) NOT NULL,
+  `prix_nuit` decimal(10,2) NOT NULL,
+  `description` text DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Déchargement des données de la table `chambre`
+--
+
+INSERT INTO `chambre` (`idchambre`, `idhotel`, `type_chambre`, `capacite`, `prix_nuit`, `description`) VALUES
+('CH001', 'H001', 'Simple', 1, 65.00, 'Chambre avec un lit simple'),
+('CH002', 'H001', 'Double', 2, 95.00, 'Chambre avec un lit double'),
+('CH003', 'H001', 'Familiale', 4, 150.00, 'Chambre familiale spacieuse');
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `client`
+--
+
+CREATE TABLE `client` (
+  `idclient` varchar(50) NOT NULL,
+  `nom` varchar(50) NOT NULL,
+  `prenom` varchar(50) NOT NULL,
+  `email` varchar(50) NOT NULL,
+  `telephone` int(9) NOT NULL,
+  `motdepasse` varchar(12) NOT NULL,
+  `preferences` varchar(50) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Déchargement des données de la table `client`
+--
+
+INSERT INTO `client` (`idclient`, `nom`, `prenom`, `email`, `telephone`, `motdepasse`, `preferences`) VALUES
+('C001', 'Dupont', 'Jean', 'jean@gmail.com', 612345678, 'hash_exemple', 'Voyage'),
+('C002', 'Martin', 'Sophie', 'sophie@gmail.com', 623456789, 'hash_exemple', 'Aventure'),
+('C003', 'Bernard', 'Lucas', 'lucas@gmail.com', 634567890, 'hash_exemple', 'Detente'),
+('C010', 'Dupont', 'Jean', 'jean.dupont@test.com', 612345678, 'test123', 'Voyages en famille');
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `composer`
+--
+
+CREATE TABLE `composer` (
+  `idvoyage` varchar(50) NOT NULL,
+  `idprestation` varchar(50) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `concernée`
+--
+
+CREATE TABLE `concernée` (
+  `idreservation` varchar(50) NOT NULL,
+  `idprestation` varchar(50) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `destination`
+--
+
+CREATE TABLE `destination` (
+  `iddestination` varchar(50) NOT NULL,
+  `description` varchar(50) NOT NULL,
+  `categorie` varchar(50) NOT NULL,
+  `image` varchar(50) DEFAULT NULL,
+  `prix` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `nomdestination` varchar(150) NOT NULL,
+  `statut` enum('active','brouillon') DEFAULT NULL,
+  `idville` int(11) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Déchargement des données de la table `destination`
+--
+
+INSERT INTO `destination` (`iddestination`, `description`, `categorie`, `image`, `prix`, `nomdestination`, `statut`, `idville`) VALUES
+('D001', 'Ville de lumiere', 'Culture', '../../../public/img/paris.jpg', 290.00, 'Paris city trip', 'active', 1),
+('D002', 'Capitale japonaise', 'Culture', '../../../public/img/tokyo.jpg', 1200.00, 'Tokyo express', 'active', 2),
+('D003', 'Ville touristique', 'Luxe', '../../../public/img/dubai.jpg', 659.00, 'Séjour à Dubai', 'brouillon', 3),
+('D004', 'Ville mediterraneenne', 'Plage', '../../../public/img/barcelone.jpg', 230.00, 'Week-end à Barcelone ', 'brouillon', 4);
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `document`
+--
+
+CREATE TABLE `document` (
+  `iddocument` varchar(50) NOT NULL,
+  `typedocument` varchar(50) NOT NULL,
+  `dategeneration` date NOT NULL,
+  `fichier` varchar(50) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Déchargement des données de la table `document`
+--
+
+INSERT INTO `document` (`iddocument`, `typedocument`, `dategeneration`, `fichier`) VALUES
+('DOC001', 'Facture', '2026-11-05', 'facture001.pdf'),
+('DOC002', 'Billet', '2026-11-05', 'billet002.pdf');
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `gerer`
+--
+
+CREATE TABLE `gerer` (
+  `idprestation` varchar(50) NOT NULL,
+  `idadmin` varchar(50) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `hebergement`
+--
+
+CREATE TABLE `hebergement` (
+  `idprestation` varchar(50) NOT NULL,
+  `nom_etablissement` varchar(100) NOT NULL,
+  `type_hebergement` varchar(50) NOT NULL,
+  `etoiles` decimal(2,1) DEFAULT NULL,
+  `equipements` text DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `hotel`
+--
+
+CREATE TABLE `hotel` (
+  `idhotel` varchar(50) NOT NULL,
+  `nom` varchar(100) NOT NULL,
+  `adresse` varchar(255) NOT NULL,
+  `nombre_etoiles` decimal(2,1) DEFAULT NULL,
+  `description` text DEFAULT NULL,
+  `iddestination` varchar(50) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Déchargement des données de la table `hotel`
+--
+
+INSERT INTO `hotel` (`idhotel`, `nom`, `adresse`, `nombre_etoiles`, `description`, `iddestination`) VALUES
+('H001', 'Hotel Paris Central', '10 rue de Paris', 4.0, 'Hotel proche du centre', 'D001');
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `paiement`
+--
+
+CREATE TABLE `paiement` (
+  `idpaiement` varchar(50) NOT NULL,
+  `date_paiement` datetime NOT NULL,
+  `montant` double NOT NULL,
+  `statut` varchar(50) NOT NULL,
+  `reference_paiement` varchar(50) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Déchargement des données de la table `paiement`
+--
+
+INSERT INTO `paiement` (`idpaiement`, `date_paiement`, `montant`, `statut`, `reference_paiement`) VALUES
+('PA001', '2026-11-05 17:46:31', 850, 'Paye', 'REF001'),
+('PA002', '2026-11-05 17:46:31', 450, 'En attente', 'REF002');
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `pays`
+--
+
+CREATE TABLE `pays` (
+  `idpays` int(11) NOT NULL,
+  `nompays` varchar(100) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Déchargement des données de la table `pays`
+--
+
+INSERT INTO `pays` (`idpays`, `nompays`) VALUES
+(18, 'Afrique du Sud'),
+(21, 'Brésil'),
+(15, 'Cameroun'),
+(19, 'Canada'),
+(14, 'Côte d\'Ivoire'),
+(17, 'Égypte'),
+(3, 'Emirats arabes unis'),
+(4, 'Espagne'),
+(20, 'États-Unis'),
+(1, 'France'),
+(10, 'Grèce'),
+(8, 'Italie'),
+(2, 'Japon'),
+(16, 'Maroc'),
+(9, 'Portugal'),
+(11, 'Royaume-Uni'),
+(13, 'Sénégal'),
+(12, 'Thaïlande');
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `prestation`
+--
+
+CREATE TABLE `prestation` (
+  `idprestation` varchar(50) NOT NULL,
+  `nom` varchar(100) NOT NULL,
+  `description` text DEFAULT NULL,
+  `prix` decimal(10,2) NOT NULL,
+  `disponibilite` tinyint(1) NOT NULL DEFAULT 1,
+  `typeprestation` varchar(50) NOT NULL,
+  `iddestination` varchar(50) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Déchargement des données de la table `prestation`
+--
+
+INSERT INTO `prestation` (`idprestation`, `nom`, `description`, `prix`, `disponibilite`, `typeprestation`, `iddestination`) VALUES
+('P001', 'Vol Paris Tokyo', 'Vol aller simple', 850.00, 1, 'Vol', 'D002'),
+('P002', 'Visite de Tokyo', 'Visite guidee', 80.00, 1, 'Activite', 'D002'),
+('P003', 'Voyage Dubai', 'Sejour tout compris', 1500.00, 1, 'Voyage', 'D003'),
+('P004', 'Location chambre', 'Chambre double', 120.00, 1, 'Hebergement', 'D001'),
+('P005', 'Vol Paris - Dubai', 'Vol aller simple Paris Dubai', 650.00, 1, 'Vol', 'D002'),
+('P006', 'Vol Abidjan - Bangkok', 'Vol international aller simple', 950.00, 1, 'Vol', 'D003'),
+('P007', 'Vol Athènes - Barcelone', 'Vol direct aller simple', 180.00, 1, 'Vol', 'D001'),
+('P008', 'Vol Barcelone - Abidjan', 'Vol international aller simple', 720.00, 1, 'Vol', 'D002'),
+('P009', 'Vol Abu Dabi - Athènes', 'Vol international aller simple', 430.00, 1, 'Vol', 'D003');
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `promotion`
+--
+
+CREATE TABLE `promotion` (
+  `idpromotion` varchar(50) NOT NULL,
+  `code` varchar(50) NOT NULL,
+  `reduction` varchar(50) NOT NULL,
+  `datedebut` datetime NOT NULL,
+  `datefin` datetime NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `reservation`
+--
+
+CREATE TABLE `reservation` (
+  `idreservation` varchar(50) NOT NULL,
+  `datereservation` datetime NOT NULL,
+  `statut` varchar(50) NOT NULL,
+  `montant_total` double NOT NULL,
+  `idclient` varchar(50) NOT NULL,
+  `idpaiement` varchar(50) NOT NULL,
+  `iddocument` varchar(50) NOT NULL,
+  `iddestination` varchar(50) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Déchargement des données de la table `reservation`
+--
+
+INSERT INTO `reservation` (`idreservation`, `datereservation`, `statut`, `montant_total`, `idclient`, `idpaiement`, `iddocument`, `iddestination`) VALUES
+('R001', '2026-11-05 17:46:31', 'Confirmee', 850, 'C001', 'PA001', 'DOC001', 'D001'),
+('R002', '2026-11-05 17:46:31', 'En attente', 450, 'C002', 'PA002', 'DOC002', 'D004');
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `utiliser`
+--
+
+CREATE TABLE `utiliser` (
+  `idclient` varchar(50) NOT NULL,
+  `idpromotion` varchar(50) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `ville`
+--
+
+CREATE TABLE `ville` (
+  `idville` int(11) NOT NULL,
+  `nomville` varchar(100) NOT NULL,
+  `idpays` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Déchargement des données de la table `ville`
+--
+
+INSERT INTO `ville` (`idville`, `nomville`, `idpays`) VALUES
+(28, 'Abidjan', 14),
+(25, 'Abou Dabi', 3),
+(30, 'Assinie', 14),
+(17, 'Athènes', 10),
+(23, 'Bangkok', 12),
+(4, 'Barcelone', 4),
+(35, 'Casablanca', 16),
+(26, 'Dakar', 13),
+(31, 'Douala', 15),
+(3, 'Dubai', 3),
+(20, 'Édimbourg', 11),
+(14, 'Florence', 8),
+(39, 'Johannesbourg', 18),
+(33, 'Kribi', 15),
+(21, 'Kyoto', 2),
+(36, 'Le Caire', 17),
+(38, 'Le Cap', 18),
+(15, 'Lisbonne', 9),
+(19, 'Londres', 11),
+(44, 'Los Angeles', 20),
+(37, 'Louxor', 17),
+(8, 'Lyon', 1),
+(10, 'Madrid', 4),
+(34, 'Marrakech', 16),
+(43, 'Miami', 20),
+(40, 'Montréal', 19),
+(42, 'New York', 20),
+(9, 'Nice', 1),
+(22, 'Osaka', 2),
+(1, 'Paris', 1),
+(24, 'Phuket', 12),
+(16, 'Porto', 9),
+(45, 'Rio de Janeiro', 21),
+(12, 'Rome', 8),
+(27, 'Saint-Louis', 13),
+(18, 'Santorin', 10),
+(46, 'São Paulo', 21),
+(11, 'Séville', 4),
+(2, 'Tokyo', 2),
+(41, 'Toronto', 19),
+(13, 'Venise', 8),
+(29, 'Yamoussoukro', 14),
+(32, 'Yaoundé', 15);
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `vol`
+--
+
+CREATE TABLE `vol` (
+  `idprestation` varchar(50) NOT NULL,
+  `compagnie` varchar(100) NOT NULL,
+  `classe` varchar(50) NOT NULL,
+  `heure_depart` time DEFAULT NULL,
+  `heure_arrivee` time DEFAULT NULL,
+  `date_arrivee` date DEFAULT NULL,
+  `date_depart` date DEFAULT NULL,
+  `place` int(11) DEFAULT NULL,
+  `statut` enum('Disponible','Annulé') DEFAULT NULL,
+  `numero` varchar(50) DEFAULT NULL,
+  `idville_depart` int(11) NOT NULL,
+  `idville_arrivee` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Déchargement des données de la table `vol`
+--
+
+INSERT INTO `vol` (`idprestation`, `compagnie`, `classe`, `heure_depart`, `heure_arrivee`, `date_arrivee`, `date_depart`, `place`, `statut`, `numero`, `idville_depart`, `idville_arrivee`) VALUES
+('P001', 'Air France', 'Economique', '10:30:00', '08:10:00', '2026-11-24', '2026-10-25', 42, 'Disponible', 'AF 760', 1, 2),
+('P005', 'Emirates', 'Economique', '14:30:00', '23:45:00', '2027-01-15', '2027-01-15', 180, 'Disponible', 'EK 074', 1, 25),
+('P006', 'Qatar Airways', 'Affaires', '09:15:00', '17:20:00', '2027-01-16', '2027-01-16', 45, 'Disponible', 'QR 040', 28, 23),
+('P007', 'Turkish Airlines', 'Economique', '11:00:00', '15:30:00', '2027-01-18', '2027-01-18', 120, 'Disponible', 'TK 1808', 17, 4),
+('P008', 'Air France', 'Economique', '10:20:00', '13:15:00', '2027-01-19', '2027-01-19', 90, 'Disponible', 'AF 006', 4, 28),
+('P009', 'Etihad Airways', 'Economique', '07:45:00', '12:15:00', '2027-01-20', '2027-01-20', 95, 'Disponible', 'EY 101', 25, 17);
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `voyage`
+--
+
+CREATE TABLE `voyage` (
+  `idprestation` varchar(50) NOT NULL,
+  `date_depart` datetime NOT NULL,
+  `date_retour` datetime NOT NULL,
+  `nombre_voyageurs` int(11) NOT NULL,
+  `programme` text DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Doublure de structure pour la vue `vue_destinations`
+-- (Voir ci-dessous la vue réelle)
+--
+CREATE TABLE `vue_destinations` (
+`iddestination` varchar(50)
+,`description` varchar(50)
+,`categorie` varchar(50)
+,`image` varchar(50)
+,`prix` decimal(10,2)
+,`nomdestination` varchar(150)
+,`statut` enum('active','brouillon')
+,`idville` int(11)
+,`nomville` varchar(100)
+,`nompays` varchar(100)
+,`nbreservations` bigint(21)
+);
+
+-- --------------------------------------------------------
+
+--
+-- Doublure de structure pour la vue `vue_reservation`
+-- (Voir ci-dessous la vue réelle)
+--
+CREATE TABLE `vue_reservation` (
+`idreservation` varchar(50)
+,`datereservation` datetime
+,`statut` varchar(50)
+,`montant_total` double
+,`idclient` varchar(50)
+,`nom` varchar(50)
+,`prenom` varchar(50)
+,`email` varchar(50)
+,`iddestination` varchar(50)
+,`nomdestination` varchar(150)
+,`ville` varchar(100)
+,`pays` varchar(100)
+);
+
+-- --------------------------------------------------------
+
+--
+-- Doublure de structure pour la vue `vue_statistiques`
+-- (Voir ci-dessous la vue réelle)
+--
+CREATE TABLE `vue_statistiques` (
+`totalreservation` bigint(21)
+,`totalclient` bigint(21)
+,`totaldestination` bigint(21)
+);
+
+-- --------------------------------------------------------
+
+--
+-- Doublure de structure pour la vue `vue_villes`
+-- (Voir ci-dessous la vue réelle)
+--
+CREATE TABLE `vue_villes` (
+`idville` int(11)
+,`nomville` varchar(100)
+,`idpays` int(11)
+,`nompays` varchar(100)
+);
+
+-- --------------------------------------------------------
+
+--
+-- Doublure de structure pour la vue `vue_vol`
+-- (Voir ci-dessous la vue réelle)
+--
+CREATE TABLE `vue_vol` (
+`idprestation` varchar(50)
+,`compagnie` varchar(100)
+,`classe` varchar(50)
+,`heure_depart` time
+,`heure_arrivee` time
+,`date_arrivee` date
+,`date_depart` date
+,`place` int(11)
+,`statut` enum('Disponible','Annulé')
+,`numero` varchar(50)
+,`idville_depart` int(11)
+,`idville_arrivee` int(11)
+,`depart` varchar(100)
+,`arrivee` varchar(100)
+);
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la vue `vue_destinations`
+--
+DROP TABLE IF EXISTS `vue_destinations`;
+
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vue_destinations`  AS SELECT `d`.`iddestination` AS `iddestination`, `d`.`description` AS `description`, `d`.`categorie` AS `categorie`, `d`.`image` AS `image`, `d`.`prix` AS `prix`, `d`.`nomdestination` AS `nomdestination`, `d`.`statut` AS `statut`, `d`.`idville` AS `idville`, `v`.`nomville` AS `nomville`, `p`.`nompays` AS `nompays`, (select count(0) from `reservation` `r` where `r`.`iddestination` = `d`.`iddestination`) AS `nbreservations` FROM ((`destination` `d` join `ville` `v` on(`v`.`idville` = `d`.`idville`)) join `pays` `p` on(`p`.`idpays` = `v`.`idpays`)) ;
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la vue `vue_reservation`
+--
+DROP TABLE IF EXISTS `vue_reservation`;
+
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vue_reservation`  AS SELECT `r`.`idreservation` AS `idreservation`, `r`.`datereservation` AS `datereservation`, `r`.`statut` AS `statut`, `r`.`montant_total` AS `montant_total`, `c`.`idclient` AS `idclient`, `c`.`nom` AS `nom`, `c`.`prenom` AS `prenom`, `c`.`email` AS `email`, `d`.`iddestination` AS `iddestination`, `d`.`nomdestination` AS `nomdestination`, `v`.`nomville` AS `ville`, `p`.`nompays` AS `pays` FROM ((((`reservation` `r` join `client` `c` on(`c`.`idclient` = `r`.`idclient`)) left join `destination` `d` on(`d`.`iddestination` = `r`.`iddestination`)) left join `ville` `v` on(`v`.`idville` = `d`.`idville`)) left join `pays` `p` on(`p`.`idpays` = `v`.`idpays`)) ;
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la vue `vue_statistiques`
+--
+DROP TABLE IF EXISTS `vue_statistiques`;
+
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vue_statistiques`  AS SELECT (select count(`reservation`.`idreservation`) from `reservation`) AS `totalreservation`, (select count(`client`.`idclient`) from `client`) AS `totalclient`, (select count(`destination`.`iddestination`) from `destination`) AS `totaldestination` ;
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la vue `vue_villes`
+--
+DROP TABLE IF EXISTS `vue_villes`;
+
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vue_villes`  AS SELECT `v`.`idville` AS `idville`, `v`.`nomville` AS `nomville`, `p`.`idpays` AS `idpays`, `p`.`nompays` AS `nompays` FROM (`ville` `v` join `pays` `p` on(`p`.`idpays` = `v`.`idpays`)) ;
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la vue `vue_vol`
+--
+DROP TABLE IF EXISTS `vue_vol`;
+
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vue_vol`  AS SELECT `v`.`idprestation` AS `idprestation`, `v`.`compagnie` AS `compagnie`, `v`.`classe` AS `classe`, `v`.`heure_depart` AS `heure_depart`, `v`.`heure_arrivee` AS `heure_arrivee`, `v`.`date_arrivee` AS `date_arrivee`, `v`.`date_depart` AS `date_depart`, `v`.`place` AS `place`, `v`.`statut` AS `statut`, `v`.`numero` AS `numero`, `v`.`idville_depart` AS `idville_depart`, `v`.`idville_arrivee` AS `idville_arrivee`, `vd`.`nomville` AS `depart`, `va`.`nomville` AS `arrivee` FROM ((`vol` `v` join `ville` `vd` on(`v`.`idville_depart` = `vd`.`idville`)) join `ville` `va` on(`v`.`idville_arrivee` = `va`.`idville`)) ;
+
+--
+-- Index pour les tables déchargées
+--
+
+--
+-- Index pour la table `activite`
+--
+ALTER TABLE `activite`
+  ADD PRIMARY KEY (`idprestation`);
+
+--
+-- Index pour la table `administrateur`
+--
+ALTER TABLE `administrateur`
+  ADD PRIMARY KEY (`idadmin`);
+
+--
+-- Index pour la table `appliquer`
+--
+ALTER TABLE `appliquer`
+  ADD PRIMARY KEY (`idprestation`,`idpromotion`);
+
+--
+-- Index pour la table `article`
+--
+ALTER TABLE `article`
+  ADD PRIMARY KEY (`idarticle`);
+
+--
+-- Index pour la table `avis`
+--
+ALTER TABLE `avis`
+  ADD PRIMARY KEY (`idavis`);
+
+--
+-- Index pour la table `chambre`
+--
+ALTER TABLE `chambre`
+  ADD PRIMARY KEY (`idchambre`),
+  ADD KEY `fk_chambre_hotel` (`idhotel`);
+
+--
+-- Index pour la table `client`
+--
+ALTER TABLE `client`
+  ADD PRIMARY KEY (`idclient`);
+
+--
+-- Index pour la table `composer`
+--
+ALTER TABLE `composer`
+  ADD PRIMARY KEY (`idvoyage`,`idprestation`),
+  ADD KEY `idprestation` (`idprestation`);
+
+--
+-- Index pour la table `concernée`
+--
+ALTER TABLE `concernée`
+  ADD PRIMARY KEY (`idreservation`,`idprestation`);
+
+--
+-- Index pour la table `destination`
+--
+ALTER TABLE `destination`
+  ADD PRIMARY KEY (`iddestination`),
+  ADD KEY `fk_destination_ville` (`idville`);
+
+--
+-- Index pour la table `document`
+--
+ALTER TABLE `document`
+  ADD PRIMARY KEY (`iddocument`);
+
+--
+-- Index pour la table `gerer`
+--
+ALTER TABLE `gerer`
+  ADD PRIMARY KEY (`idprestation`,`idadmin`);
+
+--
+-- Index pour la table `hebergement`
+--
+ALTER TABLE `hebergement`
+  ADD PRIMARY KEY (`idprestation`);
+
+--
+-- Index pour la table `hotel`
+--
+ALTER TABLE `hotel`
+  ADD PRIMARY KEY (`idhotel`),
+  ADD KEY `fk_hotel_destination` (`iddestination`);
+
+--
+-- Index pour la table `paiement`
+--
+ALTER TABLE `paiement`
+  ADD PRIMARY KEY (`idpaiement`);
+
+--
+-- Index pour la table `pays`
+--
+ALTER TABLE `pays`
+  ADD PRIMARY KEY (`idpays`),
+  ADD UNIQUE KEY `nompays` (`nompays`);
+
+--
+-- Index pour la table `prestation`
+--
+ALTER TABLE `prestation`
+  ADD PRIMARY KEY (`idprestation`),
+  ADD KEY `frk_destination_iddestination` (`iddestination`);
+
+--
+-- Index pour la table `promotion`
+--
+ALTER TABLE `promotion`
+  ADD PRIMARY KEY (`idpromotion`);
+
+--
+-- Index pour la table `reservation`
+--
+ALTER TABLE `reservation`
+  ADD PRIMARY KEY (`idreservation`),
+  ADD KEY `frk_client_idclient` (`idclient`),
+  ADD KEY `frk_paiement_idpaiement` (`idpaiement`),
+  ADD KEY `frk_document_iddocument` (`iddocument`),
+  ADD KEY `fk_reservation_destination` (`iddestination`);
+
+--
+-- Index pour la table `utiliser`
+--
+ALTER TABLE `utiliser`
+  ADD PRIMARY KEY (`idclient`,`idpromotion`);
+
+--
+-- Index pour la table `ville`
+--
+ALTER TABLE `ville`
+  ADD PRIMARY KEY (`idville`),
+  ADD UNIQUE KEY `nomville` (`nomville`,`idpays`),
+  ADD KEY `idpays` (`idpays`);
+
+--
+-- Index pour la table `vol`
+--
+ALTER TABLE `vol`
+  ADD PRIMARY KEY (`idprestation`),
+  ADD KEY `fk_vol_depart` (`idville_depart`),
+  ADD KEY `fk_idville` (`idville_arrivee`);
+
+--
+-- Index pour la table `voyage`
+--
+ALTER TABLE `voyage`
+  ADD PRIMARY KEY (`idprestation`);
+
+--
+-- AUTO_INCREMENT pour les tables déchargées
+--
+
+--
+-- AUTO_INCREMENT pour la table `pays`
+--
+ALTER TABLE `pays`
+  MODIFY `idpays` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=22;
+
+--
+-- AUTO_INCREMENT pour la table `ville`
+--
+ALTER TABLE `ville`
+  MODIFY `idville` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=47;
+
+--
+-- Contraintes pour les tables déchargées
+--
+
+--
+-- Contraintes pour la table `activite`
+--
+ALTER TABLE `activite`
+  ADD CONSTRAINT `fk_activite_prestation` FOREIGN KEY (`idprestation`) REFERENCES `prestation` (`idprestation`);
+
+--
+-- Contraintes pour la table `chambre`
+--
+ALTER TABLE `chambre`
+  ADD CONSTRAINT `fk_chambre_hotel` FOREIGN KEY (`idhotel`) REFERENCES `hotel` (`idhotel`) ON UPDATE CASCADE;
+
+--
+-- Contraintes pour la table `composer`
+--
+ALTER TABLE `composer`
+  ADD CONSTRAINT `composer_ibfk_1` FOREIGN KEY (`idvoyage`) REFERENCES `voyage` (`idprestation`),
+  ADD CONSTRAINT `composer_ibfk_2` FOREIGN KEY (`idprestation`) REFERENCES `prestation` (`idprestation`);
+
+--
+-- Contraintes pour la table `destination`
+--
+ALTER TABLE `destination`
+  ADD CONSTRAINT `fk_destination_ville` FOREIGN KEY (`idville`) REFERENCES `ville` (`idville`);
+
+--
+-- Contraintes pour la table `hebergement`
+--
+ALTER TABLE `hebergement`
+  ADD CONSTRAINT `fk_hebergement_prestation` FOREIGN KEY (`idprestation`) REFERENCES `prestation` (`idprestation`);
+
+--
+-- Contraintes pour la table `hotel`
+--
+ALTER TABLE `hotel`
+  ADD CONSTRAINT `fk_hotel_destination` FOREIGN KEY (`iddestination`) REFERENCES `destination` (`iddestination`) ON UPDATE CASCADE;
+
+--
+-- Contraintes pour la table `prestation`
+--
+ALTER TABLE `prestation`
+  ADD CONSTRAINT `frk_destination_iddestination` FOREIGN KEY (`iddestination`) REFERENCES `destination` (`iddestination`) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+--
+-- Contraintes pour la table `reservation`
+--
+ALTER TABLE `reservation`
+  ADD CONSTRAINT `fk_reservation_destination` FOREIGN KEY (`iddestination`) REFERENCES `destination` (`iddestination`),
+  ADD CONSTRAINT `frk_client_idclient` FOREIGN KEY (`idclient`) REFERENCES `client` (`idclient`) ON DELETE NO ACTION ON UPDATE NO ACTION,
+  ADD CONSTRAINT `frk_document_iddocument` FOREIGN KEY (`iddocument`) REFERENCES `document` (`iddocument`) ON DELETE NO ACTION ON UPDATE NO ACTION,
+  ADD CONSTRAINT `frk_paiement_idpaiement` FOREIGN KEY (`idpaiement`) REFERENCES `paiement` (`idpaiement`) ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+--
+-- Contraintes pour la table `ville`
+--
+ALTER TABLE `ville`
+  ADD CONSTRAINT `ville_ibfk_1` FOREIGN KEY (`idpays`) REFERENCES `pays` (`idpays`);
+
+--
+-- Contraintes pour la table `vol`
+--
+ALTER TABLE `vol`
+  ADD CONSTRAINT `fk_idville` FOREIGN KEY (`idville_arrivee`) REFERENCES `ville` (`idville`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_vol_arrivee` FOREIGN KEY (`idville_arrivee`) REFERENCES `ville` (`idville`),
+  ADD CONSTRAINT `fk_vol_depart` FOREIGN KEY (`idville_depart`) REFERENCES `ville` (`idville`),
+  ADD CONSTRAINT `fk_vol_prestation` FOREIGN KEY (`idprestation`) REFERENCES `prestation` (`idprestation`);
+
+--
+-- Contraintes pour la table `voyage`
+--
+ALTER TABLE `voyage`
+  ADD CONSTRAINT `voyage_ibfk_1` FOREIGN KEY (`idprestation`) REFERENCES `prestation` (`idprestation`);
+COMMIT;
+
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;

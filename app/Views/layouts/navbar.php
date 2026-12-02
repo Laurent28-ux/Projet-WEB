@@ -5,11 +5,10 @@ $isSignedIn = isset($_SESSION['utilisateur']);
 <nav class="navbar" aria-label="Navigation principale">
     <img src="../../../public/img/CLICK.png" alt="" height="80px" width="80px">
     <ul class="nav-links">
-        <li><a href="../recherche/recherche.php#top" class="<?= $currentPage === 'index.php' ? 'is-active' : '' ?>">Accueil</a></li>
+        <li><a href="../accueil/index.php" class="<?= $currentPage === 'index.php' ? 'is-active' : '' ?>">Accueil</a></li>
         <li><a href="../recherche/recherche.php" class="<?= in_array($currentPage, ['recherche.php', 'resultats.php'], true) ? 'is-active' : '' ?>">Explorer</a></li>
-        <li><a href="../recherche/recherche.php">Destinations</a></li>
-        <li><a href="../recherche/recherche.php">Guides</a></li>
-        <li><a href="../recherche/recherche.php">À propos</a></li>
+        <li><a href="../accueil/guides.php">Guides</a></li>
+        <li><a href="../accueil/a-propos.php">À propos</a></li>
     </ul>
     <div class="nav-actions">
         <?php if ($isSignedIn): ?>
