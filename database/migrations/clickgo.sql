@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Hôte : 127.0.0.1
--- Généré le : mer. 02 déc. 2026 à 10:30
+-- Généré le : sam. 05 déc. 2026 à 20:23
 -- Version du serveur : 10.4.32-MariaDB
 -- Version de PHP : 8.2.12
 
@@ -214,7 +214,25 @@ INSERT INTO `destination` (`iddestination`, `description`, `categorie`, `image`,
 ('D001', 'Ville de lumiere', 'Culture', '../../../public/img/paris.jpg', 290.00, 'Paris city trip', 'active', 1),
 ('D002', 'Capitale japonaise', 'Culture', '../../../public/img/tokyo.jpg', 1200.00, 'Tokyo express', 'active', 2),
 ('D003', 'Ville touristique', 'Luxe', '../../../public/img/dubai.jpg', 659.00, 'Séjour à Dubai', 'brouillon', 3),
-('D004', 'Ville mediterraneenne', 'Plage', '../../../public/img/barcelone.jpg', 230.00, 'Week-end à Barcelone ', 'brouillon', 4);
+('D004', 'Ville mediterraneenne', 'Plage', '../../../public/img/barcelone.jpg', 230.00, 'Week-end à Barcelone ', 'brouillon', 4),
+('D005', 'Entre océan, marchés colorés et culture vivante', 'Culture', '../../../public/img/dakar.jpg', 540.00, 'Séjour à Dakar', 'active', 26),
+('D006', 'Gratte-ciel, désert et shopping de luxe', 'Luxe', '../../../public/img/dubai.jpg', 890.00, 'Escapade à Dubaï', 'active', 3),
+('D007', 'Histoire antique, places animées et cuisine italie', 'Culture', '../../../public/img/rome.jpg', 420.00, 'Week-end à Rome', 'active', 12),
+('D008', 'Médina, souks et jardins', 'Détente', '../../../public/img/marrakech.jpg', 380.00, 'Riad à Marrakech', 'active', 34),
+('D009', 'La ville qui ne dort jamais', 'Aventure', '../../../public/img/newyork.jpg', 1100.00, 'New York express', 'active', 42),
+('D010', 'Temples dorés, street food et marchés flottants', 'Aventure', '../../../public/img/bangkok.jpg', 780.00, 'Bangkok et temples', 'active', 23),
+('D011', 'Collines, azulejos et pastéis de nata', 'Culture', '../../../public/img/lisbonne.jpg', 350.00, 'Lisbonne en tramway', 'active', 15),
+('D012', 'Table Mountain, vignobles et pingouins', 'Aventure', '../../../public/img/lecap.jpg', 1250.00, 'Safari au Cap', 'active', 38),
+('D013', 'Plages mythiques, Pain de Sucre et samba', 'Plage', '../../../public/img/rio.jpg', 1050.00, 'Rio et ses plages', 'active', 45),
+('D014', 'Villages blancs et couchers de soleil sur la calde', 'Luxe', '../../../public/img/santorin.jpg', 720.00, 'Santorin romantique', 'active', 18),
+('D015', 'Musées, pubs et marchés', 'Culture', '../../../public/img/londres.jpg', 310.00, 'City trip à Londres', 'active', 19),
+('D016', 'Canaux, gondoles et palais', 'Détente', '../../../public/img/venise.jpg', 460.00, 'Venise secrète', 'brouillon', 13),
+('D017', 'Temples, geishas et jardins zen', 'Culture', '../../../public/img/kyoto.jpg', 1350.00, 'Kyoto traditionnel', 'active', 21),
+('D018', 'Pyramides de Gizeh et musée égyptien', 'Aventure', '../../../public/img/lecaire.jpg', 620.00, 'Le Caire et pyramides', 'active', 36),
+('D019', 'Plages, Art déco et vie nocturne', 'Plage', '../../../public/img/miami.jpg', 980.00, 'Miami Beach', 'brouillon', 43),
+('D020', 'Plages de sable fin et cascades de la Lobé', 'Plage', '../../../public/img/kribi.jpg', 290.00, 'Détente à Kribi', 'active', 33),
+('D021', 'Plages turquoise et îles paradisiaques', 'Plage', '../../../public/img/phuket.jpg', 690.00, 'Phuket paradisiaque', 'active', 24),
+('D022', 'Quartiers animés, festivals et gastronomie', 'Culture', '../../../public/img/montreal.jpg', 640.00, 'Montréal et ses festivals', 'active', 40);
 
 -- --------------------------------------------------------
 
@@ -235,7 +253,17 @@ CREATE TABLE `document` (
 
 INSERT INTO `document` (`iddocument`, `typedocument`, `dategeneration`, `fichier`) VALUES
 ('DOC001', 'Facture', '2026-11-05', 'facture001.pdf'),
-('DOC002', 'Billet', '2026-11-05', 'billet002.pdf');
+('DOC002', 'Billet', '2026-11-05', 'billet002.pdf'),
+('DOC003', 'Facture', '2026-12-06', 'facture003.pdf'),
+('DOC004', 'Billet', '2026-12-06', 'billet004.pdf'),
+('DOC005', 'Facture', '2026-12-06', 'facture005.pdf'),
+('DOC006', 'Billet', '2026-12-06', 'billet006.pdf'),
+('DOC007', 'Facture', '2026-12-06', 'facture007.pdf'),
+('DOC008', 'Billet', '2026-12-06', 'billet008.pdf'),
+('DOC009', 'Facture', '2026-12-06', 'facture009.pdf'),
+('DOC010', 'Billet', '2026-12-06', 'billet010.pdf'),
+('DOC011', 'Facture', '2026-12-06', 'facture011.pdf'),
+('DOC012', 'Billet', '2026-12-06', 'billet012.pdf');
 
 -- --------------------------------------------------------
 
@@ -257,10 +285,19 @@ CREATE TABLE `gerer` (
 CREATE TABLE `hebergement` (
   `idprestation` varchar(50) NOT NULL,
   `nom_etablissement` varchar(100) NOT NULL,
-  `type_hebergement` varchar(50) NOT NULL,
   `etoiles` decimal(2,1) DEFAULT NULL,
-  `equipements` text DEFAULT NULL
+  `statut` enum('Disponible','Indisponible') DEFAULT NULL,
+  `prix` float DEFAULT NULL,
+  `idville` int(11) DEFAULT NULL,
+  `image` varchar(50) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Déchargement des données de la table `hebergement`
+--
+
+INSERT INTO `hebergement` (`idprestation`, `nom_etablissement`, `etoiles`, `statut`, `prix`, `idville`, `image`) VALUES
+('P004', 'L\'aura', 4.8, 'Disponible', 120, 4, '../../../public/img/h1.jpg');
 
 -- --------------------------------------------------------
 
@@ -283,6 +320,75 @@ CREATE TABLE `hotel` (
 
 INSERT INTO `hotel` (`idhotel`, `nom`, `adresse`, `nombre_etoiles`, `description`, `iddestination`) VALUES
 ('H001', 'Hotel Paris Central', '10 rue de Paris', 4.0, 'Hotel proche du centre', 'D001');
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `media_destination`
+--
+
+CREATE TABLE `media_destination` (
+  `idmedia` int(11) NOT NULL,
+  `iddestination` varchar(50) NOT NULL,
+  `chemin` varchar(255) NOT NULL,
+  `type` enum('image','video') NOT NULL DEFAULT 'image',
+  `estprincipale` tinyint(1) NOT NULL DEFAULT 0,
+  `ordre` int(11) NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Déchargement des données de la table `media_destination`
+--
+
+INSERT INTO `media_destination` (`idmedia`, `iddestination`, `chemin`, `type`, `estprincipale`, `ordre`) VALUES
+(1, 'D001', '../../../public/img/paris.jpg', 'image', 1, 0),
+(2, 'D002', '../../../public/img/tokyo.jpg', 'image', 1, 0),
+(3, 'D003', '../../../public/img/dubai.jpg', 'image', 1, 0),
+(4, 'D004', '../../../public/img/barcelone.jpg', 'image', 1, 0),
+(5, 'D005', '../../../public/img/dakar.jpg', 'image', 1, 0),
+(6, 'D006', '../../../public/img/dubai.jpg', 'image', 1, 0),
+(7, 'D007', '../../../public/img/rome.jpg', 'image', 1, 0),
+(8, 'D008', '../../../public/img/marrakech.jpg', 'image', 1, 0),
+(9, 'D009', '../../../public/img/newyork.jpg', 'image', 1, 0),
+(10, 'D010', '../../../public/img/bangkok.jpg', 'image', 1, 0),
+(11, 'D011', '../../../public/img/lisbonne.jpg', 'image', 1, 0),
+(12, 'D012', '../../../public/img/lecap.jpg', 'image', 1, 0),
+(13, 'D013', '../../../public/img/rio.jpg', 'image', 1, 0),
+(14, 'D014', '../../../public/img/santorin.jpg', 'image', 1, 0),
+(15, 'D015', '../../../public/img/londres.jpg', 'image', 1, 0),
+(16, 'D016', '../../../public/img/venise.jpg', 'image', 1, 0),
+(17, 'D017', '../../../public/img/kyoto.jpg', 'image', 1, 0),
+(18, 'D018', '../../../public/img/lecaire.jpg', 'image', 1, 0),
+(19, 'D019', '../../../public/img/miami.jpg', 'image', 1, 0),
+(20, 'D020', '../../../public/img/kribi.jpg', 'image', 1, 0),
+(21, 'D021', '../../../public/img/phuket.jpg', 'image', 1, 0),
+(22, 'D022', '../../../public/img/montreal.jpg', 'image', 1, 0),
+(32, 'D001', '../../../public/img/3a2bdec4a4c1ddee.jpg', 'image', 0, 1),
+(33, 'D001', '../../../public/video/3e06ced086493076.mp4', 'video', 0, 2);
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `media_prestation`
+--
+
+CREATE TABLE `media_prestation` (
+  `idmedia` int(11) NOT NULL,
+  `idprestation` varchar(50) NOT NULL,
+  `chemin` varchar(255) NOT NULL,
+  `type` enum('image','video') NOT NULL DEFAULT 'image',
+  `estprincipale` tinyint(1) NOT NULL DEFAULT 0,
+  `ordre` int(11) NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Déchargement des données de la table `media_prestation`
+--
+
+INSERT INTO `media_prestation` (`idmedia`, `idprestation`, `chemin`, `type`, `estprincipale`, `ordre`) VALUES
+(1, 'P004', '../../../public/img/h1.jpg', 'image', 1, 0),
+(2, 'P011', '../../../public/img/21dea2fe2cbd6cf1.jpg', 'image', 1, 0),
+(3, 'P002', '../../../public/img/ed1692aa105f8385.jpg', 'image', 1, 0);
 
 -- --------------------------------------------------------
 
@@ -369,7 +475,8 @@ INSERT INTO `prestation` (`idprestation`, `nom`, `description`, `prix`, `disponi
 ('P007', 'Vol Athènes - Barcelone', 'Vol direct aller simple', 180.00, 1, 'Vol', 'D001'),
 ('P008', 'Vol Barcelone - Abidjan', 'Vol international aller simple', 720.00, 1, 'Vol', 'D002'),
 ('P009', 'Vol Abu Dabi - Athènes', 'Vol international aller simple', 430.00, 1, 'Vol', 'D003'),
-('P010', 'Vol BT 237', NULL, 1500.00, 1, 'Vol', 'D004');
+('P010', 'Vol BT 237', NULL, 1500.00, 1, 'Vol', 'D004'),
+('P011', 'Visite au bord de mer', 'Allons s\'amuser', 120.00, 1, 'Voyage', 'D020');
 
 -- --------------------------------------------------------
 
@@ -528,6 +635,33 @@ CREATE TABLE `voyage` (
   `programme` text DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Déchargement des données de la table `voyage`
+--
+
+INSERT INTO `voyage` (`idprestation`, `date_depart`, `date_retour`, `nombre_voyageurs`, `programme`) VALUES
+('P011', '2026-12-05 00:00:00', '2026-12-06 00:00:00', 45, 'Jour 1 : Visite\r\nJour 2 : Barbecue');
+
+-- --------------------------------------------------------
+
+--
+-- Doublure de structure pour la vue `vue_activite`
+-- (Voir ci-dessous la vue réelle)
+--
+CREATE TABLE `vue_activite` (
+`idprestation` varchar(50)
+,`nom` varchar(100)
+,`description` text
+,`prix` decimal(10,2)
+,`disponibilite` tinyint(1)
+,`iddestination` varchar(50)
+,`nomdestination` varchar(150)
+,`categorie` varchar(50)
+,`lieu` varchar(100)
+,`duree` time
+,`creneau` datetime
+);
+
 -- --------------------------------------------------------
 
 --
@@ -546,6 +680,47 @@ CREATE TABLE `vue_destinations` (
 ,`nomville` varchar(100)
 ,`nompays` varchar(100)
 ,`nbreservations` bigint(21)
+);
+
+-- --------------------------------------------------------
+
+--
+-- Doublure de structure pour la vue `vue_hebergement`
+-- (Voir ci-dessous la vue réelle)
+--
+CREATE TABLE `vue_hebergement` (
+`idprestation` varchar(50)
+,`nom_etablissement` varchar(100)
+,`etoiles` decimal(2,1)
+,`prix` float
+,`statut` enum('Disponible','Indisponible')
+,`image` varchar(50)
+,`ville` varchar(100)
+,`pays` varchar(100)
+);
+
+-- --------------------------------------------------------
+
+--
+-- Doublure de structure pour la vue `vue_rapport_reservations`
+-- (Voir ci-dessous la vue réelle)
+--
+CREATE TABLE `vue_rapport_reservations` (
+`idreservation` varchar(50)
+,`datereservation` datetime
+,`jour` date
+,`montant_total` double
+,`statut_brut` varchar(50)
+,`statut_normalise` varchar(9)
+,`idclient` varchar(50)
+,`nom` varchar(50)
+,`prenom` varchar(50)
+,`email` varchar(50)
+,`iddestination` varchar(50)
+,`nomdestination` varchar(150)
+,`categorie` varchar(50)
+,`nomville` varchar(100)
+,`nompays` varchar(100)
 );
 
 -- --------------------------------------------------------
@@ -621,11 +796,61 @@ CREATE TABLE `vue_vol` (
 -- --------------------------------------------------------
 
 --
+-- Doublure de structure pour la vue `vue_voyage`
+-- (Voir ci-dessous la vue réelle)
+--
+CREATE TABLE `vue_voyage` (
+`idprestation` varchar(50)
+,`titre` varchar(100)
+,`description` text
+,`prix` decimal(10,2)
+,`disponibilite` tinyint(1)
+,`iddestination` varchar(50)
+,`nomdestination` varchar(150)
+,`nomville` varchar(100)
+,`nompays` varchar(100)
+,`date_depart` datetime
+,`date_retour` datetime
+,`duree` int(8)
+,`nombre_voyageurs` int(11)
+,`programme` text
+);
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la vue `vue_activite`
+--
+DROP TABLE IF EXISTS `vue_activite`;
+
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vue_activite`  AS SELECT `a`.`idprestation` AS `idprestation`, `p`.`nom` AS `nom`, `p`.`description` AS `description`, `p`.`prix` AS `prix`, `p`.`disponibilite` AS `disponibilite`, `p`.`iddestination` AS `iddestination`, `d`.`nomdestination` AS `nomdestination`, `a`.`categorie` AS `categorie`, `a`.`lieu` AS `lieu`, `a`.`duree` AS `duree`, `a`.`creneau` AS `creneau` FROM ((`activite` `a` join `prestation` `p` on(`p`.`idprestation` = `a`.`idprestation`)) left join `destination` `d` on(`d`.`iddestination` = `p`.`iddestination`)) ;
+
+-- --------------------------------------------------------
+
+--
 -- Structure de la vue `vue_destinations`
 --
 DROP TABLE IF EXISTS `vue_destinations`;
 
 CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vue_destinations`  AS SELECT `d`.`iddestination` AS `iddestination`, `d`.`description` AS `description`, `d`.`categorie` AS `categorie`, `d`.`image` AS `image`, `d`.`prix` AS `prix`, `d`.`nomdestination` AS `nomdestination`, `d`.`statut` AS `statut`, `d`.`idville` AS `idville`, `v`.`nomville` AS `nomville`, `p`.`nompays` AS `nompays`, (select count(0) from `reservation` `r` where `r`.`iddestination` = `d`.`iddestination`) AS `nbreservations` FROM ((`destination` `d` join `ville` `v` on(`v`.`idville` = `d`.`idville`)) join `pays` `p` on(`p`.`idpays` = `v`.`idpays`)) ;
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la vue `vue_hebergement`
+--
+DROP TABLE IF EXISTS `vue_hebergement`;
+
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vue_hebergement`  AS SELECT `h`.`idprestation` AS `idprestation`, `h`.`nom_etablissement` AS `nom_etablissement`, `h`.`etoiles` AS `etoiles`, `h`.`prix` AS `prix`, `h`.`statut` AS `statut`, `h`.`image` AS `image`, `v`.`nomville` AS `ville`, `p`.`nompays` AS `pays` FROM ((`hebergement` `h` join `ville` `v` on(`h`.`idville` = `v`.`idville`)) join `pays` `p` on(`v`.`idpays` = `p`.`idpays`)) ;
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la vue `vue_rapport_reservations`
+--
+DROP TABLE IF EXISTS `vue_rapport_reservations`;
+
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vue_rapport_reservations`  AS SELECT `r`.`idreservation` AS `idreservation`, `r`.`datereservation` AS `datereservation`, cast(`r`.`datereservation` as date) AS `jour`, `r`.`montant_total` AS `montant_total`, `r`.`statut` AS `statut_brut`, CASE WHEN lcase(`r`.`statut`) like 'confirm%' THEN 'confirmee' WHEN lcase(`r`.`statut`) like 'annul%' OR lcase(`r`.`statut`) like 'cancel%' THEN 'annulee' ELSE 'attente' END AS `statut_normalise`, `r`.`idclient` AS `idclient`, `c`.`nom` AS `nom`, `c`.`prenom` AS `prenom`, `c`.`email` AS `email`, `r`.`iddestination` AS `iddestination`, `d`.`nomdestination` AS `nomdestination`, `d`.`categorie` AS `categorie`, `v`.`nomville` AS `nomville`, `p`.`nompays` AS `nompays` FROM ((((`reservation` `r` left join `client` `c` on(`c`.`idclient` = `r`.`idclient`)) left join `destination` `d` on(`d`.`iddestination` = `r`.`iddestination`)) left join `ville` `v` on(`v`.`idville` = `d`.`idville`)) left join `pays` `p` on(`p`.`idpays` = `v`.`idpays`)) ;
 
 -- --------------------------------------------------------
 
@@ -662,6 +887,15 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW 
 DROP TABLE IF EXISTS `vue_vol`;
 
 CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vue_vol`  AS SELECT `v`.`idprestation` AS `idprestation`, `c`.`nomcompagnie` AS `compagnie`, `v`.`classe` AS `classe`, `v`.`heure_depart` AS `heure_depart`, `v`.`heure_arrivee` AS `heure_arrivee`, `v`.`date_arrivee` AS `date_arrivee`, `v`.`date_depart` AS `date_depart`, `v`.`place` AS `place`, `v`.`statut` AS `statut`, `v`.`numero` AS `numero`, `v`.`idville_depart` AS `idville_depart`, `v`.`idville_arrivee` AS `idville_arrivee`, `vd`.`nomville` AS `depart`, `va`.`nomville` AS `arrivee`, `v`.`idcompagnie` AS `idcompagnie` FROM (((`vol` `v` join `compagnie` `c` on(`c`.`idcompagnie` = `v`.`idcompagnie`)) join `ville` `vd` on(`vd`.`idville` = `v`.`idville_depart`)) join `ville` `va` on(`va`.`idville` = `v`.`idville_arrivee`)) ;
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la vue `vue_voyage`
+--
+DROP TABLE IF EXISTS `vue_voyage`;
+
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vue_voyage`  AS SELECT `vo`.`idprestation` AS `idprestation`, `p`.`nom` AS `titre`, `p`.`description` AS `description`, `p`.`prix` AS `prix`, `p`.`disponibilite` AS `disponibilite`, `p`.`iddestination` AS `iddestination`, `d`.`nomdestination` AS `nomdestination`, `v`.`nomville` AS `nomville`, `pa`.`nompays` AS `nompays`, `vo`.`date_depart` AS `date_depart`, `vo`.`date_retour` AS `date_retour`, to_days(`vo`.`date_retour`) - to_days(`vo`.`date_depart`) + 1 AS `duree`, `vo`.`nombre_voyageurs` AS `nombre_voyageurs`, `vo`.`programme` AS `programme` FROM ((((`voyage` `vo` join `prestation` `p` on(`p`.`idprestation` = `vo`.`idprestation`)) left join `destination` `d` on(`d`.`iddestination` = `p`.`iddestination`)) left join `ville` `v` on(`v`.`idville` = `d`.`idville`)) left join `pays` `pa` on(`pa`.`idpays` = `v`.`idpays`)) ;
 
 --
 -- Index pour les tables déchargées
@@ -753,7 +987,8 @@ ALTER TABLE `gerer`
 -- Index pour la table `hebergement`
 --
 ALTER TABLE `hebergement`
-  ADD PRIMARY KEY (`idprestation`);
+  ADD PRIMARY KEY (`idprestation`),
+  ADD KEY `fk_hebergement_ville` (`idville`);
 
 --
 -- Index pour la table `hotel`
@@ -761,6 +996,20 @@ ALTER TABLE `hebergement`
 ALTER TABLE `hotel`
   ADD PRIMARY KEY (`idhotel`),
   ADD KEY `fk_hotel_destination` (`iddestination`);
+
+--
+-- Index pour la table `media_destination`
+--
+ALTER TABLE `media_destination`
+  ADD PRIMARY KEY (`idmedia`),
+  ADD KEY `idx_media_destination` (`iddestination`);
+
+--
+-- Index pour la table `media_prestation`
+--
+ALTER TABLE `media_prestation`
+  ADD PRIMARY KEY (`idmedia`),
+  ADD KEY `idx_media_prestation` (`idprestation`);
 
 --
 -- Index pour la table `paiement`
@@ -835,19 +1084,31 @@ ALTER TABLE `voyage`
 -- AUTO_INCREMENT pour la table `compagnie`
 --
 ALTER TABLE `compagnie`
-  MODIFY `idcompagnie` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+  MODIFY `idcompagnie` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+
+--
+-- AUTO_INCREMENT pour la table `media_destination`
+--
+ALTER TABLE `media_destination`
+  MODIFY `idmedia` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=34;
+
+--
+-- AUTO_INCREMENT pour la table `media_prestation`
+--
+ALTER TABLE `media_prestation`
+  MODIFY `idmedia` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT pour la table `pays`
 --
 ALTER TABLE `pays`
-  MODIFY `idpays` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=22;
+  MODIFY `idpays` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=32;
 
 --
 -- AUTO_INCREMENT pour la table `ville`
 --
 ALTER TABLE `ville`
-  MODIFY `idville` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=47;
+  MODIFY `idville` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=57;
 
 --
 -- Contraintes pour les tables déchargées
@@ -882,13 +1143,26 @@ ALTER TABLE `destination`
 -- Contraintes pour la table `hebergement`
 --
 ALTER TABLE `hebergement`
-  ADD CONSTRAINT `fk_hebergement_prestation` FOREIGN KEY (`idprestation`) REFERENCES `prestation` (`idprestation`);
+  ADD CONSTRAINT `fk_hebergement_prestation` FOREIGN KEY (`idprestation`) REFERENCES `prestation` (`idprestation`),
+  ADD CONSTRAINT `fk_hebergement_ville` FOREIGN KEY (`idville`) REFERENCES `ville` (`idville`);
 
 --
 -- Contraintes pour la table `hotel`
 --
 ALTER TABLE `hotel`
   ADD CONSTRAINT `fk_hotel_destination` FOREIGN KEY (`iddestination`) REFERENCES `destination` (`iddestination`) ON UPDATE CASCADE;
+
+--
+-- Contraintes pour la table `media_destination`
+--
+ALTER TABLE `media_destination`
+  ADD CONSTRAINT `fk_media_destination` FOREIGN KEY (`iddestination`) REFERENCES `destination` (`iddestination`) ON DELETE CASCADE;
+
+--
+-- Contraintes pour la table `media_prestation`
+--
+ALTER TABLE `media_prestation`
+  ADD CONSTRAINT `fk_media_prestation` FOREIGN KEY (`idprestation`) REFERENCES `prestation` (`idprestation`) ON DELETE CASCADE;
 
 --
 -- Contraintes pour la table `prestation`

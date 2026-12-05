@@ -1,1 +1,353 @@
-.catalog-toolbar{display:flex;align-items:center;justify-content:flex-end;gap:9px;padding:10px 12px;margin-bottom:18px}.catalog-toolbar .table-search{margin-right:auto}.catalog-toolbar select{height:36px;border:1px solid var(--color-line);border-radius:9px;padding:0 28px 0 10px;background:#fff;color:#65718a;font-size:10px}.activity-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.activity-card{display:flex;min-height:210px;flex-direction:column;border:1px solid #e8edf6;border-radius:18px;background:#fff;box-shadow:var(--shadow-card)}.activity-card__icon{display:grid;width:100%;height:92px;place-items:center;font-size:28px}.activity-card__icon--violet{color:#7251a8;background:#f2edfb}.activity-card__icon--blue{color:#3874af;background:#e6f2ff}.activity-card__icon--green{color:#34896b;background:#e2f5ed}.activity-card__body{display:flex;flex:1;flex-direction:column;padding:16px}.activity-card h2{margin:3px 0 8px;font-size:16px}.activity-card__body>p:not(.eyebrow){margin-bottom:10px;color:var(--color-muted);font-size:10px}.activity-meta{display:flex;align-items:center;justify-content:space-between;margin-top:auto}.activity-meta strong{font-family:var(--font-heading);font-size:17px}.activity-meta small{color:var(--color-muted);font-size:9px}.card-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:12px}.card-actions .button{margin-right:auto}.catalog-modal{width:min(560px,calc(100% - 32px));padding:0;border:0;border-radius:18px;background:#fff;box-shadow:0 24px 70px rgb(16 21 46 / 22%)}.catalog-modal::backdrop{background:rgb(16 21 46 / 42%)}.catalog-modal form{padding:24px}.modal-heading{display:flex;justify-content:space-between;margin-bottom:20px}.modal-heading h2{margin:0;font-size:18px}.modal-close{width:34px;height:34px;border:1px solid var(--color-line);border-radius:9px;background:#fff}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.form-grid label{display:grid;gap:7px;color:#66728a;font-size:11px;font-weight:700}.form-grid input,.form-grid select{height:42px;border:1px solid var(--color-line);border-radius:9px;padding:0 11px;background:#fff}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}@media(max-width:900px){.activity-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.activity-grid{grid-template-columns:1fr}.catalog-toolbar{align-items:stretch;flex-wrap:wrap}.catalog-toolbar .table-search{width:100%;margin:0}.catalog-toolbar select,.catalog-toolbar .table-search input{width:100%}.form-grid{grid-template-columns:1fr}.modal-actions{flex-direction:column-reverse}.modal-actions .button{width:100%}}
+/* ===== Barre de recherche et filtres ===== */
+.catalog-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 9px;
+    padding: 10px 12px;
+    margin-bottom: 18px
+}
+
+.catalog-toolbar .table-search {
+    margin-right: auto
+}
+
+.catalog-toolbar select {
+    height: 36px;
+    border: 1px solid var(--color-line);
+    border-radius: 9px;
+    padding: 0 28px 0 10px;
+    background: #fff;
+    color: #65718a;
+    font-size: 10px
+}
+
+/* ===== Grille et cartes d'activités ===== */
+.activity-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px
+}
+
+.activity-card {
+    display: flex;
+    min-height: 210px;
+    flex-direction: column;
+    overflow: hidden; /* l'image suit les coins arrondis de la carte */
+    border: 1px solid #e8edf6;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: var(--shadow-card)
+}
+
+/* Bandeau en haut de la carte : icône de catégorie quand il n'y a pas d'image */
+.activity-card__icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    height: 190px;
+    font-size: 44px
+}
+
+.activity-card__icon--violet {
+    color: #7251a8;
+    background: #f2edfb
+}
+
+.activity-card__icon--blue {
+    color: #3874af;
+    background: #e6f2ff
+}
+
+.activity-card__icon--green {
+    color: #34896b;
+    background: #e2f5ed
+}
+
+/* Photo : bandeau pleine largeur (placé après l'icône pour la remplacer) */
+.activity-card__icon--photo {
+    display: block;
+    width: 100%;
+    height: 190px;
+    padding: 0;
+    overflow: hidden
+}
+
+.activity-card__icon--photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover /* l'image remplit le bandeau sans être déformée */
+}
+
+.activity-card__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 16px
+}
+
+.activity-card h2 {
+    margin: 3px 0 8px;
+    font-size: 16px
+}
+
+.activity-card__body>p:not(.eyebrow) {
+    margin-bottom: 10px;
+    color: var(--color-muted);
+    font-size: 10px
+}
+
+.activity-card__media {
+    margin: 4px 0 0;
+    color: #8792a7;
+    font-size: 11px
+}
+
+.activity-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto
+}
+
+.activity-meta strong {
+    font-family: var(--font-heading);
+    font-size: 17px
+}
+
+.activity-meta small {
+    color: var(--color-muted);
+    font-size: 9px
+}
+
+.card-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 7px;
+    margin-top: 12px
+}
+
+.card-actions .button {
+    margin-right: auto
+}
+
+.card-actions form {
+    margin: 0;
+    display: inline-flex
+}
+
+/* ===== Messages en haut de page ===== */
+.alert {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 18px;
+    padding: 11px 14px;
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 600
+}
+
+.alert--success {
+    background: #e7f6ec;
+    color: #1d6b3a
+}
+
+.alert--error {
+    background: #fdecec;
+    color: #a12626
+}
+
+/* ===== Modale ===== */
+.catalog-modal {
+    width: min(560px, calc(100% - 32px));
+    padding: 0;
+    border: 0;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 24px 70px rgb(16 21 46 / 22%)
+}
+
+.catalog-modal::backdrop {
+    background: rgb(16 21 46 / 42%)
+}
+
+.catalog-modal form {
+    padding: 24px
+}
+
+.modal-heading {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px
+}
+
+.modal-heading h2 {
+    margin: 0;
+    font-size: 18px
+}
+
+.modal-close {
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--color-line);
+    border-radius: 9px;
+    background: #fff
+}
+
+/* Erreurs de validation dans la modale */
+.form-errors {
+    margin: 0 0 16px;
+    padding: 12px 14px 12px 30px;
+    border-radius: 9px;
+    background: #fdecec;
+    color: #a12626;
+    font-size: 11px;
+    line-height: 1.5
+}
+
+/* ===== Formulaire ===== */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px
+}
+
+.form-grid label {
+    display: grid;
+    gap: 7px;
+    color: #66728a;
+    font-size: 11px;
+    font-weight: 700
+}
+
+.form-grid input,
+.form-grid select {
+    height: 42px;
+    border: 1px solid var(--color-line);
+    border-radius: 9px;
+    padding: 0 11px;
+    background: #fff
+}
+
+.form-grid textarea {
+    width: 100%;
+    border: 1px solid var(--color-line);
+    border-radius: 9px;
+    padding: 10px 11px;
+    font: inherit;
+    resize: vertical
+}
+
+/* Champ sur toute la largeur de la grille */
+.form-grid .form-grid__full {
+    grid-column: 1 / -1
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 9px;
+    margin-top: 20px
+}
+
+/* ===== Médias dans la modale ===== */
+.media-section {
+    display: grid;
+    gap: 12px
+}
+
+.media-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 10px
+}
+
+.media-grid:empty {
+    display: none
+}
+
+.media-grid figure {
+    margin: 0;
+    display: grid;
+    gap: 6px;
+    padding: 8px;
+    border: 1px solid var(--color-line);
+    border-radius: 10px;
+    background: #fafbfe
+}
+
+.media-grid img,
+.media-grid video {
+    width: 100%;
+    height: 84px;
+    object-fit: cover;
+    border-radius: 6px;
+    background: #e9edf5
+}
+
+.media-grid figcaption {
+    overflow: hidden;
+    color: #8792a7;
+    font-size: 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap
+}
+
+/* Surcharge des styles de ".form-grid label / input" pour les cases à cocher */
+.form-grid .media-choice {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #66728a;
+    font-size: 10px;
+    font-weight: 600
+}
+
+.form-grid .media-choice input {
+    width: auto;
+    height: auto;
+    padding: 0;
+    border: 0
+}
+
+/* ===== Responsive ===== */
+@media(max-width:900px) {
+    .activity-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+}
+
+@media(max-width:600px) {
+    .activity-grid {
+        grid-template-columns: 1fr
+    }
+
+    .catalog-toolbar {
+        align-items: stretch;
+        flex-wrap: wrap
+    }
+
+    .catalog-toolbar .table-search {
+        width: 100%;
+        margin: 0
+    }
+
+    .catalog-toolbar select,
+    .catalog-toolbar .table-search input {
+        width: 100%
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr
+    }
+
+    .modal-actions {
+        flex-direction: column-reverse
+    }
+
+    .modal-actions .button {
+        width: 100%
+    }
+}

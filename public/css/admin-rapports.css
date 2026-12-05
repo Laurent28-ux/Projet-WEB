@@ -1,0 +1,245 @@
+/* ===== Filtres de période ===== */
+.rapport-filtres {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    padding: 14px 16px;
+    margin-bottom: 18px
+}
+
+.rapport-filtres label {
+    display: grid;
+    gap: 6px;
+    color: #66728a;
+    font-size: 11px;
+    font-weight: 700
+}
+
+.rapport-filtres select,
+.rapport-filtres input {
+    height: 38px;
+    border: 1px solid var(--color-line);
+    border-radius: 9px;
+    padding: 0 11px;
+    background: #fff;
+    font-size: 12px
+}
+
+.rapport-perso[hidden] {
+    display: none
+}
+
+.rapport-periode-libelle {
+    margin-left: auto;
+    align-self: center;
+    color: var(--color-muted);
+    font-size: 11px
+}
+
+.alert {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 18px;
+    padding: 11px 14px;
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 600
+}
+
+.alert--error {
+    background: #fdecec;
+    color: #a12626
+}
+
+/* ===== Indicateurs ===== */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 18px
+}
+
+.kpi-card {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    padding: 18px
+}
+
+.kpi-card__label {
+    margin: 0;
+    color: #8792a7;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase
+}
+
+.kpi-card__value {
+    font-family: var(--font-heading);
+    font-size: 26px
+}
+
+.kpi-card__detail {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 11px
+}
+
+.rapport-variation {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 700
+}
+
+.rapport-variation--positive {
+    color: #1d6b3a
+}
+
+.rapport-variation--negative {
+    color: #a12626
+}
+
+.rapport-variation--neutre {
+    color: #8792a7;
+    font-weight: 600
+}
+
+/* ===== Graphique (30 barres et plus : on masque les montants au-dessus des barres) ===== */
+.chart--dense .chart-bar__value {
+    display: none
+}
+
+.rapport-vide {
+    margin: 0;
+    padding: 10px 0;
+    color: var(--color-muted);
+    font-size: 12px
+}
+
+/* ===== Blocs de détail ===== */
+.rapport-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 18px 0
+}
+
+.rapport-panel {
+    padding: 20px
+}
+
+.rapport-panel--large {
+    margin-bottom: 18px
+}
+
+.rapport-liste {
+    display: grid;
+    gap: 16px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none
+}
+
+.rapport-ligne {
+    display: grid;
+    gap: 7px
+}
+
+.rapport-ligne__tete {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: #66728a;
+    font-size: 12px
+}
+
+.rapport-barre {
+    height: 8px;
+    overflow: hidden;
+    border-radius: 99px;
+    background: #eef1f8
+}
+
+.rapport-barre span {
+    display: block;
+    height: 100%;
+    border-radius: 99px
+}
+
+.rapport-barre__confirmee {
+    background: #34896b
+}
+
+.rapport-barre__attente {
+    background: #e0a43a
+}
+
+.rapport-barre__annulee {
+    background: #d65c5c
+}
+
+.rapport-barre__categorie {
+    background: #7251a8
+}
+
+/* ===== Tableaux ===== */
+.rapport-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left
+}
+
+.rapport-table th {
+    padding: 11px;
+    border-top: 1px solid #edf0f6;
+    border-bottom: 1px solid #edf0f6;
+    background: #fafbfe;
+    color: #8792a7;
+    font-size: 10px
+}
+
+.rapport-table td {
+    padding: 12px 11px;
+    border-bottom: 1px solid #f0f2f7;
+    color: #66728a;
+    font-size: 12px
+}
+
+.rapport-table td strong,
+.rapport-table td small {
+    display: block
+}
+
+.rapport-table td small {
+    margin-top: 2px;
+    color: #98a2b5;
+    font-size: 11px
+}
+
+.rapport-table tr:last-child td {
+    border-bottom: 0
+}
+
+/* ===== Responsive ===== */
+@media(max-width:1000px) {
+    .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+}
+
+@media(max-width:700px) {
+    .kpi-grid,
+    .rapport-grid {
+        grid-template-columns: 1fr
+    }
+
+    .rapport-periode-libelle {
+        width: 100%;
+        margin-left: 0
+    }
+}
