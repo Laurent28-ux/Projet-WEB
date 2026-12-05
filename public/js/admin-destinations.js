@@ -22,14 +22,23 @@ filter?.addEventListener('change', applyFilters);
 // ===== Éléments de la modale =====
 const modal = document.querySelector('#catalog-modal');
 const form = document.querySelector('#catalog-form');
-const champ = nom => form?.elements[nom];
 const titre = document.getElementById('modal-title');
 const boutonEnvoyer = document.getElementById('submit-button');
-const imageInput = document.getElementById('chemin_image');
+const mediasInput = document.getElementById('medias-input');
 const imageHint = document.getElementById('image-hint');
-const preview = document.getElementById('destination-image-preview');
+const existants = document.getElementById('medias-existants');
+const apercu = document.getElementById('destination-media-preview');
 const paysSelect = document.getElementById('destination-country');
 const villeSelect = document.getElementById('destination-city');
+
+// Accès à un champ du formulaire par son nom
+function champ(nom) {
+  const element = form?.elements[nom];
+  if (!element) {
+    console.error(`Champ introuvable dans le formulaire : « ${nom} ».`);
+  }
+  return element || { value: '', required: false };
+}
 
 modal?.querySelector('.modal-close')?.addEventListener('click', () => modal.close());
 modal?.querySelector('.modal-cancel')?.addEventListener('click', () => modal.close());
@@ -58,31 +67,101 @@ function choisirVille(pays, idville) {
   villeSelect.value = idville || '';
 }
 
-// ===== Aperçu de l'image =====
-function afficherApercu(src, legende) {
-  if (!preview) return;
-  preview.replaceChildren();
-  if (!src) return;
+// ===== Médias : vignettes =====
+function vignette(src, type, legende) {
   const figure = document.createElement('figure');
-  const image = document.createElement('img');
+  figure.dataset.type = type;
+
+  let media;
+  if (type === 'video') {
+    media = document.createElement('video');
+    media.src = src;
+    media.muted = true;
+    media.controls = true;
+    media.preload = 'metadata';
+  } else {
+    media = document.createElement('img');
+    media.src = src;
+    media.alt = legende;
+  }
+
   const caption = document.createElement('figcaption');
-  image.src = src;
-  image.alt = legende;
   caption.textContent = legende;
-  figure.append(image, caption);
-  preview.append(figure);
+  figure.append(media, caption);
+  return figure;
 }
 
-imageInput?.addEventListener('change', event => {
-  const file = event.target.files[0];
-  if (file && file.type.startsWith('image/')) {
-    const url = URL.createObjectURL(file);
-    afficherApercu(url, file.name);
-    preview.querySelector('img').onload = () => URL.revokeObjectURL(url);
-  } else {
-    preview?.replaceChildren();
+// Bouton « image principale » (pas pour les vidéos)
+function choixPrincipale(figure, valeur, estImage, coche) {
+  const label = document.createElement('label');
+  label.className = 'media-choice';
+
+  if (!estImage) {
+    label.textContent = 'Vidéo';
+    figure.append(label);
+    return;
   }
-});
+
+  const radio = document.createElement('input');
+  radio.type = 'radio';
+  radio.name = 'principale';
+  radio.value = valeur;
+  radio.checked = coche;
+  label.append(radio, ' Image principale');
+  figure.append(label);
+}
+
+// Médias déjà enregistrés (mode modification)
+function afficherMediasExistants(medias) {
+  existants.replaceChildren();
+  medias.forEach(m => {
+    const figure = vignette(m.chemin, m.type, m.chemin.split('/').pop());
+    choixPrincipale(figure, `existant:${m.id}`, m.type === 'image', m.principale);
+
+    const label = document.createElement('label');
+    label.className = 'media-choice';
+    const caseSupprimer = document.createElement('input');
+    caseSupprimer.type = 'checkbox';
+    caseSupprimer.name = 'supprimer[]';
+    caseSupprimer.value = m.id;
+    label.append(caseSupprimer, ' Supprimer');
+    figure.append(label);
+
+    existants.append(figure);
+  });
+}
+
+// Fichiers qui viennent d'être choisis
+function afficherApercus() {
+  apercu.replaceChildren();
+  [...mediasInput.files].forEach((file, i) => {
+    const type = file.type.startsWith('video/') ? 'video'
+      : file.type.startsWith('image/') ? 'image' : null;
+    if (!type) return;
+
+    const figure = vignette(URL.createObjectURL(file), type, file.name);
+    // Si aucune image principale n'est cochée, la première image l'est
+    const aucunePrincipale = !form.querySelector('input[name="principale"]:checked');
+    choixPrincipale(figure, `nouveau:${i}`, type === 'image', aucunePrincipale);
+    apercu.append(figure);
+  });
+}
+mediasInput?.addEventListener('change', afficherApercus);
+
+function lireMedias(carte) {
+  try {
+    return JSON.parse(carte.dataset.medias || '[]');
+  } catch {
+    return [];
+  }
+}
+
+function nombreImagesRestantes() {
+  const existantes = [...existants.querySelectorAll('figure[data-type="image"]')]
+    .filter(f => !f.querySelector('input[type="checkbox"]').checked).length;
+  const nouvelles = [...mediasInput.files].filter(f => f.type.startsWith('image/')).length;
+  return existantes + nouvelles;
+}
 
 // ===== Modes ajout / modification =====
 function definirMode(mode) {
@@ -90,20 +169,21 @@ function definirMode(mode) {
   champ('action').value = mode;
   titre.textContent = modif ? 'Modifier la destination' : 'Ajouter une destination';
   boutonEnvoyer.textContent = modif ? 'Enregistrer les modifications' : 'Enregistrer';
-  imageInput.required = !modif;
+  mediasInput.required = !modif;
   imageHint.textContent = modif
-    ? "Laissez vide pour garder l'image actuelle. JPG, PNG, WEBP ou GIF, 5 Mo max."
-    : 'JPG, PNG, WEBP ou GIF, 5 Mo maximum.';
-  form.querySelector('.form-errors')?.remove();
+    ? 'Ajoutez de nouveaux fichiers, ou cochez « Supprimer » sur ceux dont vous ne voulez plus.'
+    : "Images (JPG, PNG, WEBP, GIF · 5 Mo max) et vidéos (MP4, WEBM · 50 Mo max). Cochez l'image principale.";
 }
 
 function ouvrirAjout() {
   definirMode('ajouter');
+  form.querySelector('.form-errors')?.remove();
   champ('iddestination').value = '';
   ['nomdestination', 'prix', 'categorie', 'description'].forEach(n => { champ(n).value = ''; });
   champ('statut').value = 'active';
-  imageInput.value = '';
-  preview?.replaceChildren();
+  mediasInput.value = '';
+  existants.replaceChildren();
+  apercu.replaceChildren();
   choisirVille('', '');
   modal.showModal();
 }
@@ -111,14 +191,16 @@ function ouvrirAjout() {
 function ouvrirModification(carte) {
   const d = carte.dataset;
   definirMode('modifier');
+  form.querySelector('.form-errors')?.remove();
   champ('iddestination').value = d.id;
   champ('nomdestination').value = d.nom;
   champ('prix').value = d.prix;
   champ('categorie').value = d.categorie;
   champ('description').value = d.description;
   champ('statut').value = d.statut;
-  imageInput.value = '';
-  afficherApercu(d.image, 'Image actuelle');
+  mediasInput.value = '';
+  apercu.replaceChildren();
+  afficherMediasExistants(lireMedias(carte));
   choisirVille(d.pays, d.idville);
   modal.showModal();
 }
@@ -146,16 +228,27 @@ form?.addEventListener('submit', event => {
   if (!paysSelect?.value || !villeSelect?.value) {
     event.preventDefault();
     alert('Choisissez un pays et une ville.');
+    return;
+  }
+  if (nombreImagesRestantes() === 0) {
+    event.preventDefault();
+    alert('Une destination doit avoir au moins une image (une vidéo seule ne suffit pas).');
   }
 });
 
 // ===== Au chargement =====
 filtrerVilles();
 
-// Si le serveur a renvoyé des erreurs : on rouvre la modale dans le bon mode,
-// avec le pays et la ville qui avaient été choisis
+// Si le serveur a renvoyé des erreurs : on rouvre la modale dans le bon mode
 if (modal?.hasAttribute('data-open')) {
-  definirMode(champ('action').value);
+  const mode = champ('action').value;
+  definirMode(mode);
+  if (mode === 'modifier') {
+    const carte = document.querySelector(
+      `.destination-card[data-id="${CSS.escape(champ('iddestination').value)}"]`
+    );
+    if (carte) afficherMediasExistants(lireMedias(carte));
+  }
   choisirVille(form.dataset.pays, form.dataset.ville);
   modal.showModal();
 }

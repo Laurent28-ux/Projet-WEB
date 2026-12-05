@@ -1,3 +1,7 @@
+<?php
+require_once __DIR__ . "/../../Controllers/admin-hebergementsController.php";
+$modeModif = $ancien['action'] === 'modifier';
+?>
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -7,123 +11,167 @@
     <title>Gestion des hébergements | Click &amp; Go</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="../../../public/css/style.css">
     <link rel="stylesheet" href="../../../public/css/admin-dashboard.css">
-    <link rel="stylesheet" href="../../../public/css/admin-hebergements.css">
+    <link rel="stylesheet" href="../../../public/css/admin-hebergements.css?v=2">
 </head>
 
 <body>
     <div class="admin-layout">
         <?php include __DIR__ . '/../layouts/navadmin.php'; ?>
         <div class="admin-main">
-            <header class="topbar"><button class="icon-button menu-toggle" type="button"><i
-                        class="fa-solid fa-bars"></i></button>
-                <div class="breadcrumb"><span>Administration</span><i
-                        class="fa-solid fa-chevron-right"></i><strong>Hébergements</strong></div>
-                <div class="topbar__actions"><span class="topbar__date"><i class="fa-regular fa-calendar"></i> Mardi 24
-                        novembre 2026</span><span class="avatar avatar--top">SL</span></div>
+            <header class="topbar">
+                <button class="icon-button menu-toggle" type="button" aria-label="Ouvrir le menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="breadcrumb">
+                    <span>Administration</span><i class="fa-solid fa-chevron-right"></i><strong>Hébergements</strong>
+                </div>
+                <div class="topbar__actions">
+                    <span class="topbar__date"><i class="fa-regular fa-calendar"></i> Mardi 24 novembre 2026</span>
+                    <span class="avatar avatar--top">SL</span>
+                </div>
             </header>
+
             <main class="dashboard">
                 <section class="welcome-row">
                     <div>
                         <p class="eyebrow">HÔTELS &amp; SÉJOURS</p>
                         <h1>Hébergements</h1>
                         <p class="welcome-row__subtitle">Gérez les hôtels, appartements et disponibilités.</p>
-                    </div><button class="button button--primary" id="add-item" type="button"><i
-                            class="fa-solid fa-plus"></i> Ajouter un hébergement</button>
+                    </div>
+                    <button class="button button--primary" id="add-item" type="button">
+                        <i class="fa-solid fa-plus"></i> Ajouter un hébergement
+                    </button>
                 </section>
-                <section class="catalog-toolbar panel"><label class="table-search"><i
-                            class="fa-solid fa-magnifying-glass"></i><input id="catalog-search" type="search"
-                            placeholder="Nom, ville, pays..."></label><label><select id="catalog-filter">
+
+                <?php if ($messageSucces): ?>
+                    <p class="alert alert--success">
+                        <i class="fa-solid fa-circle-check"></i> <?= echapper($messageSucces) ?>
+                    </p>
+                <?php endif; ?>
+
+                <?php if ($erreurSuppression): ?>
+                    <p class="alert alert--error">
+                        <i class="fa-solid fa-circle-exclamation"></i> <?= echapper($erreurSuppression) ?>
+                    </p>
+                <?php endif; ?>
+
+                <section class="catalog-toolbar panel">
+                    <label class="table-search">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <span class="sr-only">Rechercher</span>
+                        <input id="catalog-search" type="search" placeholder="Nom, ville, pays...">
+                    </label>
+                    <label>
+                        <span class="sr-only">Statut</span>
+                        <select id="catalog-filter">
                             <option value="all">Tous les statuts</option>
                             <option value="active">Disponibles</option>
                             <option value="inactive">Indisponibles</option>
-                        </select></label></section>
+                        </select>
+                    </label>
+                </section>
+
                 <section class="accommodation-grid" id="catalog-list">
-                    <article class="accommodation-card" data-search="hotel beausejour paris france"
-                        data-status="active"><img
-                            src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=700&q=80"
-                            alt="Hôtel Beauséjour">
-                        <div class="accommodation-card__body">
-                            <div>
-                                <p class="eyebrow">PARIS · FRANCE</p>
-                                <h2>Hôtel Beauséjour</h2>
-                            </div>
-                            <div class="accommodation-meta"><span><i class="fa-solid fa-star"></i> 4,8</span><span>À
-                                    partir de 145 €</span></div><span class="status status--confirmed">Disponible</span>
-                            <div class="card-actions"><button
-                                    class="button button--outline button--small edit-item">Modifier</button><button
-                                    class="row-menu delete-item"><i class="fa-solid fa-trash-can"></i></button></div>
-                        </div>
-                    </article>
-                    <article class="accommodation-card" data-search="villa aegean santorin grece" data-status="active">
-                        <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=700&q=80"
-                            alt="Villa Aegean">
-                        <div class="accommodation-card__body">
-                            <div>
-                                <p class="eyebrow">SANTORIN · GRÈCE</p>
-                                <h2>Villa Aegean</h2>
-                            </div>
-                            <div class="accommodation-meta"><span><i class="fa-solid fa-star"></i> 4,9</span><span>À
-                                    partir de 210 €</span></div><span class="status status--confirmed">Disponible</span>
-                            <div class="card-actions"><button
-                                    class="button button--outline button--small edit-item">Modifier</button><button
-                                    class="row-menu delete-item"><i class="fa-solid fa-trash-can"></i></button></div>
-                        </div>
-                    </article>
-                    <article class="accommodation-card" data-search="hotel sakura kyoto japon" data-status="inactive">
-                        <img src="https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=700&q=80"
-                            alt="Hôtel Sakura">
-                        <div class="accommodation-card__body">
-                            <div>
-                                <p class="eyebrow">KYOTO · JAPON</p>
-                                <h2>Hôtel Sakura</h2>
-                            </div>
-                            <div class="accommodation-meta"><span><i class="fa-solid fa-star"></i> 4,6</span><span>À
-                                    partir de 130 €</span></div><span
-                                class="status status--cancelled">Indisponible</span>
-                            <div class="card-actions"><button
-                                    class="button button--outline button--small edit-item">Modifier</button><button
-                                    class="row-menu delete-item"><i class="fa-solid fa-trash-can"></i></button></div>
-                        </div>
-                    </article>
+                    <?php if (isset($hebergements)) renderHebergementCards($hebergements, $mediasParPrestation ?? []); ?>
                 </section>
                 <p class="table-empty" id="no-items" hidden>Aucun hébergement ne correspond à cette recherche.</p>
             </main>
         </div>
     </div>
     <div class="sidebar-backdrop" hidden></div>
-    <dialog class="catalog-modal" id="catalog-modal">
-        <form id="catalog-form" method="dialog">
+
+    <dialog class="catalog-modal" id="catalog-modal" <?= !empty($erreurs) ? 'data-open' : '' ?>>
+        <form id="catalog-form" method="post" enctype="multipart/form-data"
+              data-pays="<?= echapper($ancien['pays']) ?>"
+              data-ville="<?= echapper((string) $ancien['idville']) ?>">
+
+            <input type="hidden" name="action" value="<?= echapper($ancien['action']) ?>">
+            <input type="hidden" name="idprestation" value="<?= echapper($ancien['idprestation']) ?>">
+
             <div class="modal-heading">
                 <div>
                     <p class="eyebrow">HÉBERGEMENT</p>
-                    <h2>Ajouter un hébergement</h2>
-                </div><button type="button" class="modal-close"><i class="fa-solid fa-xmark"></i></button>
+                    <h2 id="modal-title"><?= $modeModif ? "Modifier l'hébergement" : 'Ajouter un hébergement' ?></h2>
+                </div>
+                <button type="button" class="modal-close" aria-label="Fermer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
             </div>
-            <div class="form-grid"><label>Nom de l’établissement<input name="name" required></label><label>Ville<input
-                        name="city" required></label><label>Pays<input name="country"
-                        required></label><label>Catégorie<select name="category">
-                        <option>Hôtel</option>
-                        <option>Appartement</option>
-                        <option>Villa</option>
-                        <option>Auberge</option>
-                    </select></label><label>Prix par nuit<input name="price" type="number"
-                        min="0"></label><label>Statut<select name="status">
-                        <option value="active">Disponible</option>
-                        <option value="inactive">Indisponible</option>
-                    </select></label></div>
-            <div class="modal-actions"><button type="button"
-                    class="button button--outline modal-cancel">Annuler</button><button type="submit"
-                    class="button button--primary">Enregistrer</button></div>
+
+            <?php if (!empty($erreurs)): ?>
+                <ul class="form-errors">
+                    <?php foreach ($erreurs as $erreur): ?>
+                        <li><?= echapper($erreur) ?></li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
+
+            <div class="form-grid">
+                <label>Nom de l'établissement
+                    <input name="nom" maxlength="100" required placeholder="Ex : L'aura"
+                           value="<?= echapper($ancien['nom']) ?>">
+                </label>
+                <label>Note (sur 5)
+                    <input name="etoiles" type="number" min="0" max="5" step="0.1" required
+                           value="<?= echapper($ancien['etoiles']) ?>">
+                </label>
+                <label>Pays
+                    <?php if (isset($villes)) listepays($villes); ?>
+                </label>
+                <label>Ville
+                    <?php if (isset($villes)) listevilles($villes); ?>
+                </label>
+                <label>Prix par nuit (€)
+                    <input name="prix" type="number" min="0" step="0.01" required
+                           value="<?= echapper($ancien['prix']) ?>">
+                </label>
+                <label>Statut
+                    <select name="statut">
+                        <option value="Disponible">Disponible</option>
+                        <option value="Indisponible" <?= $ancien['statut'] === 'Indisponible' ? 'selected' : '' ?>>Indisponible</option>
+                    </select>
+                </label>
+                <label class="form-grid__full">Destination associée
+                    <select name="iddestination" required>
+                        <?php optionsDestinations($destinations ?? [], (string) $ancien['iddestination']); ?>
+                    </select>
+                </label>
+                <label class="form-grid__full">Description
+                    <textarea name="description" rows="4" maxlength="1000"
+                              placeholder="Équipements, ambiance, points forts..."><?= echapper($ancien['description']) ?></textarea>
+                </label>
+
+                <div class="form-grid__full media-section">
+                    <div class="media-grid" id="medias-existants"></div>
+                    <label for="medias-input" class="image-field">Photos et vidéos
+                        <input type="file" id="medias-input" name="medias[]" multiple
+                               accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm"
+                               <?= $modeModif ? '' : 'required' ?>>
+                        <span class="image-hint" id="image-hint">
+                            <?= $modeModif
+                                ? 'Ajoutez de nouveaux fichiers, ou cochez « Supprimer » sur ceux dont vous ne voulez plus.'
+                                : "Images (JPG, PNG, WEBP, GIF · 5 Mo max) et vidéos (MP4, WEBM · 50 Mo max). Cochez l'image principale." ?>
+                        </span>
+                    </label>
+                    <div class="media-grid" id="media-preview" aria-live="polite"></div>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="button button--outline modal-cancel">Annuler</button>
+                <button type="submit" class="button button--primary" id="submit-button">
+                    <?= $modeModif ? 'Enregistrer les modifications' : 'Enregistrer' ?>
+                </button>
+            </div>
         </form>
     </dialog>
+
     <script src="../../../public/js/admin-dashboard.js" defer></script>
-    <script src="../../../public/js/admin-hebergements.js" defer></script>
+    <script src="../../../public/js/admin-hebergements.js?v=2" defer></script>
 </body>
 
 </html>

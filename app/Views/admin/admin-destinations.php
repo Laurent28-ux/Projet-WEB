@@ -15,7 +15,7 @@ $modeModif = $ancien['action'] === 'modifier';
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="../../../public/css/style.css">
     <link rel="stylesheet" href="../../../public/css/admin-dashboard.css">
-    <link rel="stylesheet" href="../../../public/css/admin-destinations.css?v=4">
+    <link rel="stylesheet" href="../../../public/css/admin-destinations.css?v=5">
 </head>
 
 <body>
@@ -76,7 +76,7 @@ $modeModif = $ancien['action'] === 'modifier';
                 </section>
 
                 <section class="destination-grid" id="catalog-list">
-                    <?php if (isset($destinations)) renderDestinationCards($destinations); ?>
+                    <?php if (isset($destinations)) renderDestinationCards($destinations, $mediasParDestination ?? []); ?>
                 </section>
                 <p class="table-empty" id="no-items" hidden>Aucune destination ne correspond à cette recherche.</p>
             </main>
@@ -146,16 +146,20 @@ $modeModif = $ancien['action'] === 'modifier';
                     <textarea name="description" rows="4" maxlength="1000"
                         placeholder="Ce qui rend cette destination unique..."><?= echapper($ancien['description']) ?></textarea>
                 </label>
-                <label for="chemin_image" class="image-field form-grid__full">Image de la destination
-                    <input type="file" id="chemin_image" name="chemin_image"
-                        accept="image/jpeg,image/png,image/webp,image/gif" <?= $modeModif ? '' : 'required' ?>>
-                    <span class="image-hint" id="image-hint">
-                        <?= $modeModif
-                            ? "Laissez vide pour garder l'image actuelle. JPG, PNG, WEBP ou GIF, 5 Mo max."
-                            : 'JPG, PNG, WEBP ou GIF, 5 Mo maximum.' ?>
-                    </span>
-                </label>
-                <div class="image-preview form-grid__full" id="destination-image-preview" aria-live="polite"></div>
+                <div class="form-grid__full media-section">
+                    <div class="media-grid" id="medias-existants"></div>
+                    <label for="medias-input" class="image-field">Images et vidéos
+                        <input type="file" id="medias-input" name="medias[]" multiple
+                            accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm"
+                            <?= $modeModif ? '' : 'required' ?>>
+                        <span class="image-hint" id="image-hint">
+                            <?= $modeModif
+                                ? 'Ajoutez de nouveaux fichiers, ou cochez « Supprimer » sur ceux dont vous ne voulez plus.'
+                                : "Images (JPG, PNG, WEBP, GIF · 5 Mo max) et vidéos (MP4, WEBM · 50 Mo max). Cochez l'image principale." ?>
+                        </span>
+                    </label>
+                    <div class="media-grid" id="destination-media-preview" aria-live="polite"></div>
+                </div>
             </div>
 
             <div class="modal-actions">
@@ -168,7 +172,7 @@ $modeModif = $ancien['action'] === 'modifier';
     </dialog>
 
     <script src="../../../public/js/admin-dashboard.js" defer></script>
-    <script src="../../../public/js/admin-destinations.js?v=4" defer></script>
+    <script src="../../../public/js/admin-destinations.js?v=5" defer></script>
 </body>
 
 </html>

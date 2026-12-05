@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Hôte : 127.0.0.1
--- Généré le : mer. 02 déc. 2026 à 09:02
+-- Généré le : mer. 02 déc. 2026 à 10:30
 -- Version du serveur : 10.4.32-MariaDB
 -- Version de PHP : 8.2.12
 
@@ -145,6 +145,27 @@ INSERT INTO `client` (`idclient`, `nom`, `prenom`, `email`, `telephone`, `motdep
 ('C002', 'Martin', 'Sophie', 'sophie@gmail.com', 623456789, 'hash_exemple', 'Aventure'),
 ('C003', 'Bernard', 'Lucas', 'lucas@gmail.com', 634567890, 'hash_exemple', 'Detente'),
 ('C010', 'Dupont', 'Jean', 'jean.dupont@test.com', 612345678, 'test123', 'Voyages en famille');
+
+-- --------------------------------------------------------
+
+--
+-- Structure de la table `compagnie`
+--
+
+CREATE TABLE `compagnie` (
+  `idcompagnie` int(11) NOT NULL,
+  `nomcompagnie` varchar(100) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Déchargement des données de la table `compagnie`
+--
+
+INSERT INTO `compagnie` (`idcompagnie`, `nomcompagnie`) VALUES
+(3, 'Air France'),
+(4, 'Etihad Airways'),
+(1, 'Qatar Airways'),
+(2, 'Turkish Airlines');
 
 -- --------------------------------------------------------
 
@@ -341,15 +362,14 @@ CREATE TABLE `prestation` (
 --
 
 INSERT INTO `prestation` (`idprestation`, `nom`, `description`, `prix`, `disponibilite`, `typeprestation`, `iddestination`) VALUES
-('P001', 'Vol Paris Tokyo', 'Vol aller simple', 850.00, 1, 'Vol', 'D002'),
 ('P002', 'Visite de Tokyo', 'Visite guidee', 80.00, 1, 'Activite', 'D002'),
 ('P003', 'Voyage Dubai', 'Sejour tout compris', 1500.00, 1, 'Voyage', 'D003'),
 ('P004', 'Location chambre', 'Chambre double', 120.00, 1, 'Hebergement', 'D001'),
-('P005', 'Vol Paris - Dubai', 'Vol aller simple Paris Dubai', 650.00, 1, 'Vol', 'D002'),
 ('P006', 'Vol Abidjan - Bangkok', 'Vol international aller simple', 950.00, 1, 'Vol', 'D003'),
 ('P007', 'Vol Athènes - Barcelone', 'Vol direct aller simple', 180.00, 1, 'Vol', 'D001'),
 ('P008', 'Vol Barcelone - Abidjan', 'Vol international aller simple', 720.00, 1, 'Vol', 'D002'),
-('P009', 'Vol Abu Dabi - Athènes', 'Vol international aller simple', 430.00, 1, 'Vol', 'D003');
+('P009', 'Vol Abu Dabi - Athènes', 'Vol international aller simple', 430.00, 1, 'Vol', 'D003'),
+('P010', 'Vol BT 237', NULL, 1500.00, 1, 'Vol', 'D004');
 
 -- --------------------------------------------------------
 
@@ -470,7 +490,6 @@ INSERT INTO `ville` (`idville`, `nomville`, `idpays`) VALUES
 
 CREATE TABLE `vol` (
   `idprestation` varchar(50) NOT NULL,
-  `compagnie` varchar(100) NOT NULL,
   `classe` varchar(50) NOT NULL,
   `heure_depart` time DEFAULT NULL,
   `heure_arrivee` time DEFAULT NULL,
@@ -480,20 +499,20 @@ CREATE TABLE `vol` (
   `statut` enum('Disponible','Annulé') DEFAULT NULL,
   `numero` varchar(50) DEFAULT NULL,
   `idville_depart` int(11) NOT NULL,
-  `idville_arrivee` int(11) NOT NULL
+  `idville_arrivee` int(11) NOT NULL,
+  `idcompagnie` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Déchargement des données de la table `vol`
 --
 
-INSERT INTO `vol` (`idprestation`, `compagnie`, `classe`, `heure_depart`, `heure_arrivee`, `date_arrivee`, `date_depart`, `place`, `statut`, `numero`, `idville_depart`, `idville_arrivee`) VALUES
-('P001', 'Air France', 'Economique', '10:30:00', '08:10:00', '2026-11-24', '2026-10-25', 42, 'Disponible', 'AF 760', 1, 2),
-('P005', 'Emirates', 'Economique', '14:30:00', '23:45:00', '2027-01-15', '2027-01-15', 180, 'Disponible', 'EK 074', 1, 25),
-('P006', 'Qatar Airways', 'Affaires', '09:15:00', '17:20:00', '2027-01-16', '2027-01-16', 45, 'Disponible', 'QR 040', 28, 23),
-('P007', 'Turkish Airlines', 'Economique', '11:00:00', '15:30:00', '2027-01-18', '2027-01-18', 120, 'Disponible', 'TK 1808', 17, 4),
-('P008', 'Air France', 'Economique', '10:20:00', '13:15:00', '2027-01-19', '2027-01-19', 90, 'Disponible', 'AF 006', 4, 28),
-('P009', 'Etihad Airways', 'Economique', '07:45:00', '12:15:00', '2027-01-20', '2027-01-20', 95, 'Disponible', 'EY 101', 25, 17);
+INSERT INTO `vol` (`idprestation`, `classe`, `heure_depart`, `heure_arrivee`, `date_arrivee`, `date_depart`, `place`, `statut`, `numero`, `idville_depart`, `idville_arrivee`, `idcompagnie`) VALUES
+('P006', 'Affaires', '09:15:00', '17:20:00', '2027-01-16', '2027-01-16', 45, 'Disponible', 'QR 040', 28, 23, 1),
+('P007', 'Economique', '11:00:00', '15:30:00', '2027-01-18', '2027-01-18', 120, 'Disponible', 'TK 1808', 17, 4, 2),
+('P008', 'Economique', '10:20:00', '13:15:00', '2027-01-19', '2027-01-19', 90, 'Disponible', 'AF 006', 4, 28, 3),
+('P009', 'Economique', '07:45:00', '12:15:00', '2027-01-20', '2027-01-20', 95, 'Disponible', 'EY 101', 25, 17, 4),
+('P010', 'Affaires', '13:20:00', '10:21:00', '2026-12-03', '2026-12-02', 237, 'Disponible', 'BT 237', 1, 31, 3);
 
 -- --------------------------------------------------------
 
@@ -596,6 +615,7 @@ CREATE TABLE `vue_vol` (
 ,`idville_arrivee` int(11)
 ,`depart` varchar(100)
 ,`arrivee` varchar(100)
+,`idcompagnie` int(11)
 );
 
 -- --------------------------------------------------------
@@ -641,7 +661,7 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW 
 --
 DROP TABLE IF EXISTS `vue_vol`;
 
-CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vue_vol`  AS SELECT `v`.`idprestation` AS `idprestation`, `v`.`compagnie` AS `compagnie`, `v`.`classe` AS `classe`, `v`.`heure_depart` AS `heure_depart`, `v`.`heure_arrivee` AS `heure_arrivee`, `v`.`date_arrivee` AS `date_arrivee`, `v`.`date_depart` AS `date_depart`, `v`.`place` AS `place`, `v`.`statut` AS `statut`, `v`.`numero` AS `numero`, `v`.`idville_depart` AS `idville_depart`, `v`.`idville_arrivee` AS `idville_arrivee`, `vd`.`nomville` AS `depart`, `va`.`nomville` AS `arrivee` FROM ((`vol` `v` join `ville` `vd` on(`v`.`idville_depart` = `vd`.`idville`)) join `ville` `va` on(`v`.`idville_arrivee` = `va`.`idville`)) ;
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vue_vol`  AS SELECT `v`.`idprestation` AS `idprestation`, `c`.`nomcompagnie` AS `compagnie`, `v`.`classe` AS `classe`, `v`.`heure_depart` AS `heure_depart`, `v`.`heure_arrivee` AS `heure_arrivee`, `v`.`date_arrivee` AS `date_arrivee`, `v`.`date_depart` AS `date_depart`, `v`.`place` AS `place`, `v`.`statut` AS `statut`, `v`.`numero` AS `numero`, `v`.`idville_depart` AS `idville_depart`, `v`.`idville_arrivee` AS `idville_arrivee`, `vd`.`nomville` AS `depart`, `va`.`nomville` AS `arrivee`, `v`.`idcompagnie` AS `idcompagnie` FROM (((`vol` `v` join `compagnie` `c` on(`c`.`idcompagnie` = `v`.`idcompagnie`)) join `ville` `vd` on(`vd`.`idville` = `v`.`idville_depart`)) join `ville` `va` on(`va`.`idville` = `v`.`idville_arrivee`)) ;
 
 --
 -- Index pour les tables déchargées
@@ -689,6 +709,13 @@ ALTER TABLE `chambre`
 --
 ALTER TABLE `client`
   ADD PRIMARY KEY (`idclient`);
+
+--
+-- Index pour la table `compagnie`
+--
+ALTER TABLE `compagnie`
+  ADD PRIMARY KEY (`idcompagnie`),
+  ADD UNIQUE KEY `nomcompagnie` (`nomcompagnie`);
 
 --
 -- Index pour la table `composer`
@@ -791,7 +818,8 @@ ALTER TABLE `ville`
 ALTER TABLE `vol`
   ADD PRIMARY KEY (`idprestation`),
   ADD KEY `fk_vol_depart` (`idville_depart`),
-  ADD KEY `fk_idville` (`idville_arrivee`);
+  ADD KEY `fk_idville` (`idville_arrivee`),
+  ADD KEY `fk_vol_compagnie` (`idcompagnie`);
 
 --
 -- Index pour la table `voyage`
@@ -802,6 +830,12 @@ ALTER TABLE `voyage`
 --
 -- AUTO_INCREMENT pour les tables déchargées
 --
+
+--
+-- AUTO_INCREMENT pour la table `compagnie`
+--
+ALTER TABLE `compagnie`
+  MODIFY `idcompagnie` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT pour la table `pays`
@@ -883,6 +917,7 @@ ALTER TABLE `ville`
 ALTER TABLE `vol`
   ADD CONSTRAINT `fk_idville` FOREIGN KEY (`idville_arrivee`) REFERENCES `ville` (`idville`) ON DELETE CASCADE ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_vol_arrivee` FOREIGN KEY (`idville_arrivee`) REFERENCES `ville` (`idville`),
+  ADD CONSTRAINT `fk_vol_compagnie` FOREIGN KEY (`idcompagnie`) REFERENCES `compagnie` (`idcompagnie`),
   ADD CONSTRAINT `fk_vol_depart` FOREIGN KEY (`idville_depart`) REFERENCES `ville` (`idville`),
   ADD CONSTRAINT `fk_vol_prestation` FOREIGN KEY (`idprestation`) REFERENCES `prestation` (`idprestation`);
 
