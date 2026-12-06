@@ -1,144 +1,84 @@
-const userSearch = document.querySelector("#user-search");
-const roleFilter = document.querySelector("#role-filter");
-const statusFilter = document.querySelector("#status-filter");
-const userRows = Array.from(document.querySelectorAll("#users-rows tr"));
-const visibleUsers = document.querySelector("#visible-users");
-const noUsers = document.querySelector("#no-users");
+// ===== Filtres : recherche (touche Entrée) et listes déroulantes =====
+const formFiltres = document.getElementById('form-filtres');
+formFiltres?.querySelectorAll('select').forEach(select => {
+  select.addEventListener('change', () => formFiltres.requestSubmit());
+});
 
-function filterUsers() {
-    const query = userSearch?.value.trim().toLocaleLowerCase("fr") ?? "";
-    const selectedRole = roleFilter?.value ?? "all";
-    const selectedStatus = statusFilter?.value ?? "all";
-    let count = 0;
+// ===== Modale d'ajout / de modification =====
+const modal = document.getElementById('user-modal');
+const form = document.getElementById('user-form');
+const titre = document.getElementById('user-modal-title');
+const boutonEnvoyer = document.getElementById('user-submit');
 
-    userRows.forEach((row) => {
-        const matchesSearch = row.dataset.search?.toLocaleLowerCase("fr").includes(query) ?? false;
-        const matchesRole = selectedRole === "all" || row.dataset.role === selectedRole;
-        const matchesStatus = selectedStatus === "all" || row.dataset.status === selectedStatus;
-        const isVisible = matchesSearch && matchesRole && matchesStatus;
-
-        row.hidden = !isVisible;
-        count += Number(isVisible);
-    });
-
-    if (visibleUsers) visibleUsers.textContent = String(count);
-    if (noUsers) noUsers.hidden = count > 0;
+// Accès à un champ du formulaire par son nom
+function champ(nom) {
+  const element = form?.elements[nom];
+  if (!element) {
+    console.error(`Champ introuvable dans le formulaire : « ${nom} ».`);
+  }
+  return element || { value: '', required: false, placeholder: '' };
 }
 
-[userSearch, roleFilter, statusFilter].forEach((control) => {
-    control?.addEventListener(control === userSearch ? "input" : "change", filterUsers);
-});
+modal?.querySelector('.modal-close')?.addEventListener('click', () => modal.close());
+modal?.querySelector('.modal-cancel')?.addEventListener('click', () => modal.close());
 
-const userModal = document.querySelector("#user-modal");
-const openUserModal = document.querySelector("#open-user-modal");
-const userForm = document.querySelector("#user-form");
-
-openUserModal?.addEventListener("click", () => {
-    if (typeof userModal?.showModal === "function") userModal.showModal();
-});
-
-userModal?.querySelector(".modal-close")?.addEventListener("click", () => userModal.close());
-userModal?.querySelector(".modal-cancel")?.addEventListener("click", () => userModal.close());
-
-userForm?.addEventListener("submit", (event) => {
-    event.preventDefault();
-    if (!userForm.reportValidity()) return;
-
-    const formData = new FormData(userForm);
-    const firstName = formData.get("firstName").trim();
-    const lastName = formData.get("lastName").trim();
-    const email = formData.get("email").trim();
-    const role = formData.get("role");
-    const status = formData.get("status");
-    const initials = `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
-
-    const row = document.createElement("tr");
-    row.dataset.search = `${firstName} ${lastName} ${email}`;
-    row.dataset.role = role;
-    row.dataset.status = status;
-
-    const statusClass = status === "active" ? "status--confirmed" : status === "pending" ? "status--pending" : "status--cancelled";
-    const statusLabel = status === "active" ? "Actif" : status === "pending" ? "En attente" : "Suspendu";
-    const roleLabel = role === "admin" ? "Administrateur" : "Client";
-
-    row.innerHTML = `
-        <td><span class="client-cell"><span class="avatar avatar--purple">${initials}</span><span><strong>${firstName} ${lastName}</strong><small>${email}</small></span></span></td>
-        <td><span class="role-badge ${role === "admin" ? "role-badge--admin" : "role-badge--client"}">${roleLabel}</span></td>
-        <td><span class="status ${statusClass}">${statusLabel}</span></td>
-        <td><strong>24 novembre 2026</strong></td>
-        <td>Jamais connecté</td>
-        <td><button class="row-menu user-action" type="button" aria-label="Actions pour ${firstName} ${lastName}" data-user="${firstName} ${lastName}"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></button></td>`;
-
-    const tbody = document.querySelector("#users-rows");
-    tbody?.prepend(row);
-    userRows.unshift(row);
-
-    const totalUsers = document.querySelector("#total-users");
-    if (totalUsers) totalUsers.textContent = (Number(totalUsers.textContent.replace(/\s/g, "")) + 1).toLocaleString("fr-FR");
-
-    if (status === "active") {
-        const activeUsers = document.querySelector("#active-users");
-        if (activeUsers) activeUsers.textContent = (Number(activeUsers.textContent.replace(/\s/g, "")) + 1).toLocaleString("fr-FR");
-    }
-    if (status === "pending") {
-        const pendingUsers = document.querySelector("#pending-users");
-        if (pendingUsers) pendingUsers.textContent = (Number(pendingUsers.textContent.replace(/\s/g, "")) + 1).toLocaleString("fr-FR");
-    }
-
-    userForm.reset();
-    userModal.close();
-    filterUsers();
-});
-
-const actionMenu = document.querySelector("#action-menu");
-let activeActionRow = null;
-
-function closeActionMenu() {
-    if (actionMenu) actionMenu.hidden = true;
-    activeActionRow = null;
+function definirMode(mode) {
+  const modif = mode === 'modifier';
+  champ('action').value = mode;
+  titre.textContent = modif ? "Modifier l'utilisateur" : 'Ajouter un utilisateur';
+  boutonEnvoyer.textContent = modif ? 'Enregistrer les modifications' : "Créer l'utilisateur";
+  champ('motdepasse').required = !modif;
+  champ('motdepasse').placeholder = modif ? 'Laisser vide pour ne pas changer' : '8 caractères minimum';
 }
 
-function openActionMenu(button) {
-    if (!actionMenu) return;
-
-    const rect = button.getBoundingClientRect();
-    const menuWidth = 190;
-    actionMenu.style.left = `${Math.min(window.innerWidth - menuWidth - 8, rect.right - menuWidth)}px`;
-    actionMenu.style.top = `${rect.bottom + 5}px`;
-    actionMenu.hidden = false;
-    activeActionRow = button.closest("tr");
+function ouvrirAjout() {
+  definirMode('ajouter');
+  form.querySelector('.form-errors')?.remove();
+  champ('idutilisateur').value = '';
+  ['prenom', 'nom', 'email', 'telephone', 'motdepasse', 'preferences']
+    .forEach(n => { champ(n).value = ''; });
+  champ('role').value = 'client';
+  champ('statut').value = 'actif';
+  modal.showModal();
 }
 
-document.addEventListener("click", (event) => {
-    const actionButton = event.target.closest(".user-action");
-    if (actionButton) {
-        event.stopPropagation();
-        openActionMenu(actionButton);
-        return;
-    }
+function ouvrirModification(ligne) {
+  const d = ligne.dataset;
+  definirMode('modifier');
+  form.querySelector('.form-errors')?.remove();
+  champ('idutilisateur').value = d.id;
+  champ('prenom').value = d.prenom;
+  champ('nom').value = d.nom;
+  champ('email').value = d.email;
+  champ('telephone').value = d.telephone;
+  champ('motdepasse').value = '';
+  champ('role').value = d.role;
+  champ('statut').value = d.statut;
+  champ('preferences').value = d.preferences;
+  modal.showModal();
+}
 
-    const action = event.target.closest("[data-action]");
-    if (action && activeActionRow) {
-        const name = activeActionRow.querySelector("strong")?.textContent || "cet utilisateur";
-        if (action.dataset.action === "delete") activeActionRow.remove();
-        if (action.dataset.action === "status") {
-            const status = activeActionRow.dataset.status;
-            const nextStatus = status === "active" ? "pending" : status === "pending" ? "suspended" : "active";
-            activeActionRow.dataset.status = nextStatus;
-            const statusElement = activeActionRow.querySelector(".status");
-            statusElement.className = `status ${nextStatus === "active" ? "status--confirmed" : nextStatus === "pending" ? "status--pending" : "status--cancelled"}`;
-            statusElement.textContent = nextStatus === "active" ? "Actif" : nextStatus === "pending" ? "En attente" : "Suspendu";
-        }
-        if (action.dataset.action !== "delete" && action.dataset.action !== "status") {
-            window.alert(`${action.dataset.action === "view" ? "Profil" : "Modification"} de ${name}`);
-        }
-        closeActionMenu();
-        filterUsers();
-        return;
-    }
+document.getElementById('open-user-modal')?.addEventListener('click', ouvrirAjout);
 
-    if (!event.target.closest("#action-menu")) closeActionMenu();
+document.addEventListener('click', event => {
+  const bouton = event.target.closest('.edit-user');
+  if (bouton) {
+    ouvrirModification(bouton.closest('tr'));
+  }
 });
 
-window.addEventListener("resize", closeActionMenu);
-window.addEventListener("scroll", closeActionMenu, true);
+// ===== Suppression : confirmation avant envoi =====
+document.querySelectorAll('.delete-form').forEach(f => {
+  f.addEventListener('submit', event => {
+    if (!confirm(`Supprimer le compte de ${f.dataset.nom} ? Cette action est définitive.`)) {
+      event.preventDefault();
+    }
+  });
+});
+
+// ===== Si le serveur a renvoyé des erreurs : on rouvre la modale =====
+// (le mode et les valeurs sont déjà remplis par PHP)
+if (modal?.hasAttribute('data-open')) {
+  definirMode(champ('action').value);
+  modal.showModal();
+}

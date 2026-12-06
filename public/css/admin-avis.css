@@ -1,0 +1,142 @@
+/* Étoiles */
+.etoiles {
+    display: inline-flex;
+    gap: 2px;
+    color: #f2b01e;
+    font-size: 12px
+}
+
+.etoiles .fa-regular {
+    color: #d3d9e6
+}
+
+/* Répartition des notes */
+.avis-panel {
+    margin-bottom: 18px;
+    padding: 20px
+}
+
+.avis-repartition {
+    display: grid;
+    gap: 10px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none
+}
+
+.avis-repartition li {
+    display: grid;
+    grid-template-columns: 44px 1fr 32px;
+    align-items: center;
+    gap: 10px;
+    color: #66728a;
+    font-size: 12px
+}
+
+.avis-repartition a {
+    color: #66728a;
+    text-decoration: none
+}
+
+.avis-repartition .fa-star {
+    color: #f2b01e
+}
+
+.avis-barre {
+    height: 8px;
+    overflow: hidden;
+    border-radius: 99px;
+    background: #eef1f8
+}
+
+.avis-barre span {
+    display: block;
+    height: 100%;
+    border-radius: 99px;
+    background: #f2b01e
+}
+
+/* Colonne « Avis » du tableau */
+.avis-texte {
+    min-width: 260px;
+    max-width: 420px
+}
+
+.avis-texte strong {
+    display: block;
+    margin-top: 4px
+}
+
+.avis-texte p {
+    margin: 4px 0 0;
+    color: #66728a;
+    font-size: 12px;
+    line-height: 1.5
+}
+
+.avis-reponse-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 6px;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: #eaf3ff;
+    color: #2f6db0;
+    font-size: 10px;
+    font-weight: 700
+}
+
+/* Boutons d'action */
+.inline-form {
+    margin: 0;
+    display: inline-flex
+}
+
+.row-menu--ok {
+    color: #1d6b3a
+}
+
+/* Fenêtre de réponse */
+.avis-contexte {
+    margin-bottom: 16px;
+    padding: 14px;
+    border: 1px solid var(--color-line);
+    border-radius: 10px;
+    background: #fafbfe
+}
+
+.avis-contexte p {
+    margin: 0 0 6px;
+    color: #66728a;
+    font-size: 12px
+}
+
+.avis-contexte__titre {
+    margin-top: 8px !important;
+    color: #1f2a44 !important;
+    font-weight: 700
+}
+
+.avis-contexte blockquote {
+    margin: 4px 0 0;
+    color: #66728a;
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: pre-line
+}
+
+.user-modal textarea {
+    width: 100%;
+    border: 1px solid var(--color-line);
+    border-radius: 9px;
+    padding: 10px 11px;
+    font: inherit;
+    resize: vertical
+}
+
+.avis-aide {
+    margin: 8px 0 0;
+    color: #8792a7;
+    font-size: 11px
+}

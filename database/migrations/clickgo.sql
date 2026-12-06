@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Hôte : 127.0.0.1
--- Généré le : sam. 05 déc. 2026 à 20:23
+-- Généré le : dim. 06 déc. 2026 à 19:46
 -- Version du serveur : 10.4.32-MariaDB
 -- Version de PHP : 8.2.12
 
@@ -45,56 +45,35 @@ INSERT INTO `activite` (`idprestation`, `categorie`, `lieu`, `duree`, `creneau`)
 -- --------------------------------------------------------
 
 --
--- Structure de la table `administrateur`
---
-
-CREATE TABLE `administrateur` (
-  `idadmin` varchar(50) NOT NULL,
-  `nom` varchar(50) NOT NULL,
-  `email` varchar(50) NOT NULL,
-  `role` varchar(50) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Structure de la table `appliquer`
---
-
-CREATE TABLE `appliquer` (
-  `idprestation` varchar(50) NOT NULL,
-  `idpromotion` varchar(50) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Structure de la table `article`
---
-
-CREATE TABLE `article` (
-  `idarticle` varchar(50) NOT NULL,
-  `titre` varchar(50) NOT NULL,
-  `contenu` varchar(50) NOT NULL,
-  `datepublication` datetime NOT NULL,
-  `idadmin` varchar(50) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
 -- Structure de la table `avis`
 --
 
 CREATE TABLE `avis` (
-  `idavis` varchar(50) NOT NULL,
-  `note` float NOT NULL,
-  `commentaire` varchar(50) NOT NULL,
-  `dateavis` datetime NOT NULL,
-  `idclient` varchar(50) NOT NULL,
-  `idprestation` varchar(50) NOT NULL,
-  `idadmin` varchar(50) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+  `idavis` int(11) NOT NULL,
+  `idutilisateur` varchar(50) NOT NULL,
+  `iddestination` varchar(50) NOT NULL,
+  `idprestation` varchar(50) DEFAULT NULL,
+  `note` tinyint(3) UNSIGNED NOT NULL,
+  `titre` varchar(150) DEFAULT NULL,
+  `commentaire` text NOT NULL,
+  `statut` enum('en_attente','publie','masque') NOT NULL DEFAULT 'en_attente',
+  `date_avis` datetime NOT NULL DEFAULT current_timestamp(),
+  `reponse` text DEFAULT NULL,
+  `date_reponse` datetime DEFAULT NULL
+) ;
+
+--
+-- Déchargement des données de la table `avis`
+--
+
+INSERT INTO `avis` (`idavis`, `idutilisateur`, `iddestination`, `idprestation`, `note`, `titre`, `commentaire`, `statut`, `date_avis`, `reponse`, `date_reponse`) VALUES
+(1, 'C001', 'D001', NULL, 5, 'Séjour parfait', 'Paris était magnifique, l\'organisation irréprochable. Je recommande sans hésiter !', 'masque', '2026-11-10 14:20:00', 'Merci Jean pour ce retour ! Au plaisir de vous revoir.', '2026-12-06 19:45:09'),
+(2, 'C002', 'D002', NULL, 4, 'Très beau voyage', 'Tokyo est une ville incroyable. Seul regret : le programme était un peu chargé.', 'masque', '2026-11-18 18:05:00', NULL, NULL),
+(3, 'C003', 'D004', NULL, 2, 'Décevant', 'Le week-end à Barcelone ne correspondait pas à la description. Beaucoup d\'attente et peu de temps libre.', 'en_attente', '2026-12-01 10:30:00', NULL, NULL),
+(4, 'C001', 'D004', NULL, 1, 'À éviter', 'Très mauvaise expérience, je n\'ai jamais été remboursé de ma réservation annulée.', 'en_attente', '2026-12-03 21:15:00', NULL, NULL),
+(5, 'C002', 'D001', NULL, 3, 'Correct', 'Rien d\'exceptionnel mais rien à redire non plus.', 'masque', '2026-11-22 08:45:00', NULL, NULL),
+(6, 'C002', 'D001', 'P004', 5, 'Hôtel au top', 'Chambre propre et spacieuse, personnel très accueillant. Petit-déjeuner délicieux.', 'publie', '2026-11-25 12:00:00', NULL, NULL),
+(7, 'C003', 'D002', 'P002', 4, 'Visite passionnante', 'Le guide connaissait très bien son sujet. Un peu court à mon goût.', 'en_attente', '2026-12-04 16:40:00', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -166,28 +145,6 @@ INSERT INTO `compagnie` (`idcompagnie`, `nomcompagnie`) VALUES
 (4, 'Etihad Airways'),
 (1, 'Qatar Airways'),
 (2, 'Turkish Airlines');
-
--- --------------------------------------------------------
-
---
--- Structure de la table `composer`
---
-
-CREATE TABLE `composer` (
-  `idvoyage` varchar(50) NOT NULL,
-  `idprestation` varchar(50) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Structure de la table `concernée`
---
-
-CREATE TABLE `concernée` (
-  `idreservation` varchar(50) NOT NULL,
-  `idprestation` varchar(50) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
 
@@ -264,17 +221,6 @@ INSERT INTO `document` (`iddocument`, `typedocument`, `dategeneration`, `fichier
 ('DOC010', 'Billet', '2026-12-06', 'billet010.pdf'),
 ('DOC011', 'Facture', '2026-12-06', 'facture011.pdf'),
 ('DOC012', 'Billet', '2026-12-06', 'billet012.pdf');
-
--- --------------------------------------------------------
-
---
--- Structure de la table `gerer`
---
-
-CREATE TABLE `gerer` (
-  `idprestation` varchar(50) NOT NULL,
-  `idadmin` varchar(50) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
 
@@ -481,20 +427,6 @@ INSERT INTO `prestation` (`idprestation`, `nom`, `description`, `prix`, `disponi
 -- --------------------------------------------------------
 
 --
--- Structure de la table `promotion`
---
-
-CREATE TABLE `promotion` (
-  `idpromotion` varchar(50) NOT NULL,
-  `code` varchar(50) NOT NULL,
-  `reduction` varchar(50) NOT NULL,
-  `datedebut` datetime NOT NULL,
-  `datefin` datetime NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
 -- Structure de la table `reservation`
 --
 
@@ -520,13 +452,33 @@ INSERT INTO `reservation` (`idreservation`, `datereservation`, `statut`, `montan
 -- --------------------------------------------------------
 
 --
--- Structure de la table `utiliser`
+-- Structure de la table `utilisateur`
 --
 
-CREATE TABLE `utiliser` (
-  `idclient` varchar(50) NOT NULL,
-  `idpromotion` varchar(50) NOT NULL
+CREATE TABLE `utilisateur` (
+  `idutilisateur` varchar(50) NOT NULL,
+  `nom` varchar(100) NOT NULL,
+  `prenom` varchar(100) NOT NULL,
+  `email` varchar(150) NOT NULL,
+  `telephone` varchar(20) DEFAULT NULL,
+  `motdepasse` varchar(255) NOT NULL,
+  `role` enum('client','admin') NOT NULL DEFAULT 'client',
+  `statut` enum('actif','en_attente','suspendu') NOT NULL DEFAULT 'actif',
+  `preferences` varchar(255) DEFAULT NULL,
+  `date_inscription` datetime NOT NULL DEFAULT current_timestamp(),
+  `derniere_connexion` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Déchargement des données de la table `utilisateur`
+--
+
+INSERT INTO `utilisateur` (`idutilisateur`, `nom`, `prenom`, `email`, `telephone`, `motdepasse`, `role`, `statut`, `preferences`, `date_inscription`, `derniere_connexion`) VALUES
+('C001', 'Dupont', 'Jean', 'jean@gmail.com', '612345678', 'hash_exemple', 'client', 'actif', 'Voyage', '2026-12-06 18:41:52', NULL),
+('C002', 'Martin', 'Sophie', 'sophie@gmail.com', '623456789', 'hash_exemple', 'client', 'actif', 'Aventure', '2026-12-06 18:41:52', NULL),
+('C003', 'Bernard', 'Lucas', 'lucas@gmail.com', '634567890', 'hash_exemple', 'client', 'actif', 'Detente', '2026-12-06 18:41:52', NULL),
+('C010', 'Dupont', 'Jean', 'jean.dupont@test.com', '612345678', 'test123', 'client', 'actif', 'Voyages en famille', '2026-12-06 18:41:52', NULL),
+('U001', 'Admin', 'Principal', 'admin@clickandgo.test', NULL, '$2y$10$ucW7sn270hoQjgjTUMX3Putx9gzFsQpm7GsiveGb4mVLUafRTLwVa', 'admin', 'actif', NULL, '2026-12-06 18:44:39', NULL);
 
 -- --------------------------------------------------------
 
@@ -660,6 +612,34 @@ CREATE TABLE `vue_activite` (
 ,`lieu` varchar(100)
 ,`duree` time
 ,`creneau` datetime
+);
+
+-- --------------------------------------------------------
+
+--
+-- Doublure de structure pour la vue `vue_avis`
+-- (Voir ci-dessous la vue réelle)
+--
+CREATE TABLE `vue_avis` (
+`idavis` int(11)
+,`idutilisateur` varchar(50)
+,`prenom` varchar(100)
+,`nom` varchar(100)
+,`email` varchar(150)
+,`iddestination` varchar(50)
+,`nomdestination` varchar(150)
+,`nomville` varchar(100)
+,`nompays` varchar(100)
+,`idprestation` varchar(50)
+,`nomprestation` varchar(100)
+,`typeprestation` varchar(50)
+,`note` tinyint(3) unsigned
+,`titre` varchar(150)
+,`commentaire` text
+,`statut` enum('en_attente','publie','masque')
+,`date_avis` datetime
+,`reponse` text
+,`date_reponse` datetime
 );
 
 -- --------------------------------------------------------
@@ -828,6 +808,15 @@ CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW 
 -- --------------------------------------------------------
 
 --
+-- Structure de la vue `vue_avis`
+--
+DROP TABLE IF EXISTS `vue_avis`;
+
+CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost` SQL SECURITY DEFINER VIEW `vue_avis`  AS SELECT `a`.`idavis` AS `idavis`, `a`.`idutilisateur` AS `idutilisateur`, `u`.`prenom` AS `prenom`, `u`.`nom` AS `nom`, `u`.`email` AS `email`, `a`.`iddestination` AS `iddestination`, `d`.`nomdestination` AS `nomdestination`, `v`.`nomville` AS `nomville`, `pa`.`nompays` AS `nompays`, `a`.`idprestation` AS `idprestation`, `p`.`nom` AS `nomprestation`, `p`.`typeprestation` AS `typeprestation`, `a`.`note` AS `note`, `a`.`titre` AS `titre`, `a`.`commentaire` AS `commentaire`, `a`.`statut` AS `statut`, `a`.`date_avis` AS `date_avis`, `a`.`reponse` AS `reponse`, `a`.`date_reponse` AS `date_reponse` FROM (((((`avis` `a` join `utilisateur` `u` on(`u`.`idutilisateur` = `a`.`idutilisateur`)) join `destination` `d` on(`d`.`iddestination` = `a`.`iddestination`)) left join `ville` `v` on(`v`.`idville` = `d`.`idville`)) left join `pays` `pa` on(`pa`.`idpays` = `v`.`idpays`)) left join `prestation` `p` on(`p`.`idprestation` = `a`.`idprestation`)) ;
+
+-- --------------------------------------------------------
+
+--
 -- Structure de la vue `vue_destinations`
 --
 DROP TABLE IF EXISTS `vue_destinations`;
@@ -908,28 +897,14 @@ ALTER TABLE `activite`
   ADD PRIMARY KEY (`idprestation`);
 
 --
--- Index pour la table `administrateur`
---
-ALTER TABLE `administrateur`
-  ADD PRIMARY KEY (`idadmin`);
-
---
--- Index pour la table `appliquer`
---
-ALTER TABLE `appliquer`
-  ADD PRIMARY KEY (`idprestation`,`idpromotion`);
-
---
--- Index pour la table `article`
---
-ALTER TABLE `article`
-  ADD PRIMARY KEY (`idarticle`);
-
---
 -- Index pour la table `avis`
 --
 ALTER TABLE `avis`
-  ADD PRIMARY KEY (`idavis`);
+  ADD PRIMARY KEY (`idavis`),
+  ADD KEY `idx_avis_statut` (`statut`),
+  ADD KEY `idx_avis_destination` (`iddestination`),
+  ADD KEY `fk_avis_utilisateur` (`idutilisateur`),
+  ADD KEY `fk_avis_prestation` (`idprestation`);
 
 --
 -- Index pour la table `chambre`
@@ -952,19 +927,6 @@ ALTER TABLE `compagnie`
   ADD UNIQUE KEY `nomcompagnie` (`nomcompagnie`);
 
 --
--- Index pour la table `composer`
---
-ALTER TABLE `composer`
-  ADD PRIMARY KEY (`idvoyage`,`idprestation`),
-  ADD KEY `idprestation` (`idprestation`);
-
---
--- Index pour la table `concernée`
---
-ALTER TABLE `concernée`
-  ADD PRIMARY KEY (`idreservation`,`idprestation`);
-
---
 -- Index pour la table `destination`
 --
 ALTER TABLE `destination`
@@ -976,12 +938,6 @@ ALTER TABLE `destination`
 --
 ALTER TABLE `document`
   ADD PRIMARY KEY (`iddocument`);
-
---
--- Index pour la table `gerer`
---
-ALTER TABLE `gerer`
-  ADD PRIMARY KEY (`idprestation`,`idadmin`);
 
 --
 -- Index pour la table `hebergement`
@@ -1032,12 +988,6 @@ ALTER TABLE `prestation`
   ADD KEY `frk_destination_iddestination` (`iddestination`);
 
 --
--- Index pour la table `promotion`
---
-ALTER TABLE `promotion`
-  ADD PRIMARY KEY (`idpromotion`);
-
---
 -- Index pour la table `reservation`
 --
 ALTER TABLE `reservation`
@@ -1048,10 +998,11 @@ ALTER TABLE `reservation`
   ADD KEY `fk_reservation_destination` (`iddestination`);
 
 --
--- Index pour la table `utiliser`
+-- Index pour la table `utilisateur`
 --
-ALTER TABLE `utiliser`
-  ADD PRIMARY KEY (`idclient`,`idpromotion`);
+ALTER TABLE `utilisateur`
+  ADD PRIMARY KEY (`idutilisateur`),
+  ADD UNIQUE KEY `uq_utilisateur_email` (`email`);
 
 --
 -- Index pour la table `ville`
@@ -1079,6 +1030,12 @@ ALTER TABLE `voyage`
 --
 -- AUTO_INCREMENT pour les tables déchargées
 --
+
+--
+-- AUTO_INCREMENT pour la table `avis`
+--
+ALTER TABLE `avis`
+  MODIFY `idavis` int(11) NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT pour la table `compagnie`
@@ -1121,17 +1078,18 @@ ALTER TABLE `activite`
   ADD CONSTRAINT `fk_activite_prestation` FOREIGN KEY (`idprestation`) REFERENCES `prestation` (`idprestation`);
 
 --
+-- Contraintes pour la table `avis`
+--
+ALTER TABLE `avis`
+  ADD CONSTRAINT `fk_avis_destination` FOREIGN KEY (`iddestination`) REFERENCES `destination` (`iddestination`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_avis_prestation` FOREIGN KEY (`idprestation`) REFERENCES `prestation` (`idprestation`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_avis_utilisateur` FOREIGN KEY (`idutilisateur`) REFERENCES `utilisateur` (`idutilisateur`) ON DELETE CASCADE;
+
+--
 -- Contraintes pour la table `chambre`
 --
 ALTER TABLE `chambre`
   ADD CONSTRAINT `fk_chambre_hotel` FOREIGN KEY (`idhotel`) REFERENCES `hotel` (`idhotel`) ON UPDATE CASCADE;
-
---
--- Contraintes pour la table `composer`
---
-ALTER TABLE `composer`
-  ADD CONSTRAINT `composer_ibfk_1` FOREIGN KEY (`idvoyage`) REFERENCES `voyage` (`idprestation`),
-  ADD CONSTRAINT `composer_ibfk_2` FOREIGN KEY (`idprestation`) REFERENCES `prestation` (`idprestation`);
 
 --
 -- Contraintes pour la table `destination`

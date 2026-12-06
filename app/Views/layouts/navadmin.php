@@ -29,6 +29,9 @@
         <a class="sidebar-nav__link" href="admin-users.php">
             <i class="fa-solid fa-users" aria-hidden="true"></i><span>Utilisateurs</span>
         </a>
+        <a class="sidebar-nav__link" href="admin-avis.php">
+            <i class="fa-solid fa-star" aria-hidden="true"></i><span>Avis</span>
+        </a>
         <a class="sidebar-nav__link" href="admin-rapports.php">
             <i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Rapports</span>
         </a>

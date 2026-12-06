@@ -276,6 +276,92 @@
     background: #fff0f1;
 }
 
+/* Messages en haut de page */
+.alert {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 18px;
+    padding: 11px 14px;
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 600
+}
+
+.alert--success {
+    background: #e7f6ec;
+    color: #1d6b3a
+}
+
+.alert--error {
+    background: #fdecec;
+    color: #a12626
+}
+
+/* Erreurs de validation dans la modale */
+.form-errors {
+    margin: 0 0 16px;
+    padding: 12px 14px 12px 30px;
+    border-radius: 9px;
+    background: #fdecec;
+    color: #a12626;
+    font-size: 11px;
+    line-height: 1.5
+}
+
+/* Champ sur toute la largeur de la grille */
+.form-grid .form-grid__full {
+    grid-column: 1 / -1
+}
+
+/* Boutons modifier / supprimer alignés */
+.row-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px
+}
+
+.row-actions form {
+    margin: 0;
+    display: inline-flex
+}
+
+/* Pagination avec des liens */
+.pagination {
+    display: flex;
+    align-items: center;
+    gap: 4px
+}
+
+.pagination a,
+.pagination span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    height: 32px;
+    padding: 0 8px;
+    border-radius: 8px;
+    color: #66728a;
+    font-size: 12px;
+    text-decoration: none
+}
+
+.pagination a {
+    border: 1px solid var(--color-line);
+    background: #fff
+}
+
+.pagination a.is-active {
+    border-color: transparent;
+    background: #3c2a9c;
+    color: #fff
+}
+
+.pagination .is-disabled {
+    opacity: .4
+}
+
 @media (max-width: 900px) {
     .users-toolbar {
         align-items: flex-start;
