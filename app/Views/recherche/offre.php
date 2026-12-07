@@ -31,7 +31,7 @@
         <div class="of-prix"><?php if ($red > 0): ?><s><?= e(eur($o['prix'])) ?></s><?php endif; ?><?= e(eur($prixFinal)) ?> <small>/ <?= $t === 'hebergement' ? 'nuit' : 'pers.' ?></small></div>
         <p class="of-note"><?= $stats['nb'] ? '★ ' . number_format($stats['moy'], 1, ',', '') . ' (' . (int)$stats['nb'] . ' avis)' : 'Nouveau sur Click &amp; Go' ?></p>
         <a class="of-btn" href="<?= url('reserver/' . urlencode($o['idprestation'])) ?>">Réserver</a>
-        <a class="of-btn l" href="<?= url('a-propos.php') ?>">Contacter un conseiller</a>
+        <a class="of-btn l" href="<?= url('a-propos') ?>">Contacter un conseiller</a>
         <a class="of-btn l" href="<?= url('offres') ?>">← Retour aux offres</a>
       </aside>
     </div>

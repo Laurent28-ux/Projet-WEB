@@ -1,0 +1,199 @@
+/* ===== CLICK & GO - Fiche d'une offre (recherche/offre.php) =====
+   Bleu foncé : #1800ad   Bleu clair : #80b1f2   Blanc : #ffffff
+   Brume : #f2f7ff        Ligne : #dce9fa         Encre : #11133b   Gris-bleu : #646a85
+   (Cette feuille manquait : la vue utilisait déjà les classes .of-*)
+*/
+
+.of {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 30px 24px 70px;
+  color: #11133b;
+}
+
+.of .fil {
+  margin-bottom: 22px;
+  color: #646a85;
+  font-size: 13px;
+}
+
+.of .fil a:hover { color: #1800ad; }
+
+.of h1 {
+  margin: 22px 0 6px;
+  font-size: 38px;
+  line-height: 1.15;
+}
+
+.of h2 {
+  margin: 34px 0 14px;
+  font-size: 24px;
+}
+
+.of p { line-height: 1.6; }
+
+.of .lieu {
+  margin-bottom: 14px;
+  color: #1800ad;
+  font-weight: bold;
+}
+
+/* ----- Deux colonnes : contenu + carte de réservation ----- */
+.of-grid {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 40px;
+  align-items: start;
+}
+
+.of-media {
+  overflow: hidden;
+  height: 340px;
+  border-radius: 16px;
+  background: #f2f7ff;
+}
+
+.of-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ----- Détails ----- */
+.of-infos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.of-infos div {
+  padding: 12px 16px;
+  border: 1px solid #dce9fa;
+  border-radius: 12px;
+  background: #f2f7ff;
+}
+
+.of-infos span {
+  display: block;
+  color: #646a85;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.of-infos b { font-size: 15px; }
+
+.of-prog {
+  padding: 16px 20px;
+  border-left: 4px solid #80b1f2;
+  border-radius: 0 12px 12px 0;
+  background: #f2f7ff;
+  line-height: 1.7;
+}
+
+/* ----- Avis ----- */
+.of-avis {
+  margin-bottom: 12px;
+  padding: 14px 18px;
+  border: 1px solid #dce9fa;
+  border-radius: 12px;
+}
+
+.of-avis b { color: #1800ad; }
+.of-avis small { color: #646a85; }
+
+/* ----- Carte de réservation ----- */
+.of-card {
+  position: sticky;
+  top: 20px;
+  padding: 24px;
+  border: 1px solid #dce9fa;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 10px 30px rgba(24, 0, 173, 0.08);
+}
+
+.of-promo {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: #1800ad;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.of-prix {
+  font-size: 34px;
+  font-weight: bold;
+  color: #1800ad;
+}
+
+.of-prix s {
+  margin-right: 8px;
+  color: #646a85;
+  font-size: 18px;
+  font-weight: normal;
+}
+
+.of-prix small {
+  color: #646a85;
+  font-size: 14px;
+  font-weight: normal;
+}
+
+.of-note {
+  margin: 6px 0 18px;
+  color: #646a85;
+  font-size: 14px;
+}
+
+.of-btn {
+  display: block;
+  margin-top: 10px;
+  padding: 13px 18px;
+  border: 2px solid #1800ad;
+  border-radius: 30px;
+  background: #1800ad;
+  color: #ffffff;
+  font-weight: bold;
+  text-align: center;
+  transition: background 0.2s, color 0.2s;
+}
+
+.of-btn:hover { background: #80b1f2; border-color: #80b1f2; }
+
+.of-btn.l {
+  background: #ffffff;
+  color: #1800ad;
+}
+
+.of-btn.l:hover { background: #f2f7ff; border-color: #1800ad; }
+
+/* ----- Offres similaires ----- */
+.of-sim {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+}
+
+.of-sim a {
+  display: block;
+  padding: 16px 18px;
+  border: 1px solid #dce9fa;
+  border-radius: 12px;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.of-sim a:hover { border-color: #80b1f2; transform: translateY(-3px); }
+.of-sim b { display: block; margin-bottom: 4px; }
+.of-sim span { color: #646a85; font-size: 14px; }
+
+@media (max-width: 860px) {
+  .of-grid { grid-template-columns: 1fr; }
+  .of-card { position: static; }
+  .of h1 { font-size: 30px; }
+  .of-media { height: 240px; }
+}

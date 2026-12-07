@@ -140,7 +140,7 @@
     </section>
 
     <section class="panel" id="p-aide" hidden>
-      <div class="phead"><h2>Aide et contact</h2><a class="b p" href="<?= url('a-propos.php') ?>">Contacter l'agence</a></div>
+      <div class="phead"><h2>Aide et contact</h2><a class="b p" href="<?= url('a-propos') ?>">Contacter l'agence</a></div>
       <div class="box">
         <details><summary>Où trouver mes billets et ma facture ?</summary><p>Dans « Documents de voyage » : chaque document est téléchargeable dès sa génération.</p></details>
         <details><summary>Comment modifier ou ajouter une activité à mon voyage ?</summary><p>Contactez un conseiller depuis la page « À propos et contact » en indiquant votre référence de réservation (CG-…).</p></details>

@@ -22,15 +22,14 @@ Projet-WEB/
 ├── public/            Seul dossier visible par le navigateur
 │   ├── index.php      Point d'entrée unique
 │   ├── .htaccess      Redirige les adresses vers index.php
-│   ├── css/ js/ img/  Fichiers statiques (img/destinations/ : photos des destinations)
-│   └── guides.php, a-propos.php   Pages pas encore migrées (elles marchent telles quelles)
+│   └── css/ js/ img/  Fichiers statiques (img/destinations/ : photos des destinations)
 ├── routes/web.php     Liste des adresses du site
 ├── config/            database.example.php (à copier en database.php)
 ├── app/
 │   ├── Core/          Outils communs : Router, Controller, Database, helpers.php
-│   ├── Controllers/   Home, Auth, Recherche, Destination, Reservation, Espace, Paiement, Error
-│   ├── Models/        Client, Prestation, Destination, Reservation, Paiement, Voyageur
-│   └── Views/         layouts/, home/, auth/, recherche/, destination/, reservation/, paiement/, espace/, errors/
+│   ├── Controllers/   Home, Auth, Recherche, Destination, Guide, APropos, Reservation, Espace, Paiement, Error
+│   ├── Models/        Client, Prestation, Destination, Guide, APropos, Contact, Reservation, Paiement, Voyageur
+│   └── Views/         layouts/, home/, auth/, recherche/, destination/, guides/, a-propos/, reservation/, paiement/, espace/, errors/
 └── database/          clickgo.sql et migrations/ (à lancer dans l'ordre)
 ```
 
@@ -39,7 +38,7 @@ Projet-WEB/
 1. Mettre le dossier dans `htdocs` : le site est alors sur `http://localhost/Projet-WEB/public/`.
 2. Copier `config/database.example.php` en `config/database.php` et vérifier le port et le mot de passe.
 3. Dans phpMyAdmin, importer `database/clickgo.sql` si la base n'existe pas, puis lancer dans l'ordre les fichiers de `database/migrations/` :
-   `001` (mots de passe), `002` (colonnes de réservation et table voyageur), `003` à `005` (données de démonstration).
+   `001` (mots de passe), `002` (colonnes de réservation et table voyageur), `003` à `005` (données de démonstration), `006` (messages du formulaire de contact).
 4. Compte de test : `jean@gmail.com` / `test123`. Pour tester un administrateur, voir la fin de `001`.
 5. Si les adresses ne marchent pas : vérifier que `mod_rewrite` est actif dans Apache (c'est le cas par défaut dans XAMPP).
 
@@ -51,14 +50,27 @@ Projet-WEB/
 
 Pour un lien ou une image, toujours passer par `url('contact')` et `asset('img/logo.jpg')` : ça marche quel que soit le dossier du site.
 
-## 5. Règles du groupe
+## 5. Pages « Guides » et « À propos »
+
+| Adresse | Route (`routes/web.php`) | Contrôleur | Modèle | Vue |
+|---|---|---|---|---|
+| `/guides` | GET | `GuideController@index` | `Guide` | `guides/index.php` |
+| `/guides/premier-voyage` | GET | `GuideController@show` | `Guide` | `guides/show.php` |
+| `/a-propos` | GET | `AProposController@index` | `APropos` | `a-propos/index.php` |
+| `/a-propos` (formulaire) | POST | `AProposController@envoyer` | `Contact` | retour vers `/a-propos#contact` |
+
+- Ajouter un guide : copier un bloc dans `Guide::donnees()` (`app/Models/Guide.php`) et changer son identifiant. Rien d'autre à toucher.
+- Texte, équipe et coordonnées de « À propos » : `app/Models/APropos.php`.
+- Le formulaire de contact enregistre les messages dans la table `contact_message` (migration `006`).
+
+## 6. Règles du groupe
 
 - Pas de SQL dans les vues ni dans les contrôleurs : il va dans les modèles.
 - Pas de HTML dans les modèles.
 - Tout formulaire POST contient `<?= csrf_field() ?>` et le contrôleur vérifie `csrf_check()`.
 - Les réglages de la base restent dans `config/database.php` (ignoré par Git).
 
-## 6. Images des destinations
+## 7. Images des destinations
 
 `visuel()` cherche, dans l'ordre : `public/img/destinations/<ville>.jpg|jpeg|png|webp` (vos photos), une photo en ligne connue,
 l'illustration `<ville>.svg`, puis un dégradé. Pour mettre une vraie photo de Lisbonne : `public/img/destinations/lisbonne.jpg`.

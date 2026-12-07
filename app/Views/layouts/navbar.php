@@ -5,8 +5,8 @@
     <nav>
       <a <?= $actif === 'accueil' ? 'class="actif" ' : '' ?>href="<?= url('/') ?>">Accueil</a>
       <a <?= $actif === 'offres' ? 'class="actif" ' : '' ?>href="<?= url('offres') ?>">Explorer</a>
-      <a href="<?= url('guides.php') ?>">Guides</a>
-      <a href="<?= url('a-propos.php') ?>">À propos</a>
+      <a <?= $actif === 'guides' ? 'class="actif" ' : '' ?>href="<?= url('guides') ?>">Guides</a>
+      <a <?= $actif === 'apropos' ? 'class="actif" ' : '' ?>href="<?= url('a-propos') ?>">À propos</a>
     </nav>
     <div class="compte">
 <?php if ($u): ?>

@@ -16,9 +16,8 @@
       </div>
       <div>
         <h3>Découvrir</h3>
-        <a href="<?= url('destinations') ?>">Destinations</a>
-        <a href="<?= url('guides.php') ?>">Guides et conseils</a>
-        <a href="<?= url('a-propos.php') ?>">À propos et contact</a>
+        <a href="<?= url('guides') ?>">Guides et conseils</a>
+        <a href="<?= url('a-propos') ?>">À propos et contact</a>
       </div>
     </div>
     <p class="copyright">© 2026 Click &amp; Go</p>

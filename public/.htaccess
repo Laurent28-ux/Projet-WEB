@@ -1,4 +1,4 @@
-# Envoie toutes les URL vers index.php, sauf les vrais fichiers (css, img, js, pages .php existantes)
+# Envoie toutes les URL vers index.php, sauf les vrais fichiers (css, img, js, fichiers existants)
 RewriteEngine On
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
