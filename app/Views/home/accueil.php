@@ -107,7 +107,7 @@
         </div>
       </a>
     </div>
-    <a class="lien" href="<?= url('destinations') ?>">Voir toutes les destinations →</a>
+    <a class="lien" href="<?= url('offres') ?>">Voir toutes les destinations →</a>
   </section>
 
   <!-- ===== OFFRES PROMOTIONNELLES ===== -->

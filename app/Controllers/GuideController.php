@@ -9,7 +9,7 @@ class GuideController extends Controller
 {
     public function index(): void
     {
-        $this->view('guides/index', [
+        $this->view('guides/liste', [
             'guideUne'   => Guide::aLaUne(),
             'guides'     => Guide::tous(),
             'categories' => Guide::categories(),

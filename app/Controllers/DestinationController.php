@@ -15,6 +15,6 @@ class DestinationController extends Controller
             (new ErrorController())->erreur($e->getMessage());
             return;
         }
-        $this->view('destination/index', compact('destinations'), ['title' => 'Destinations - Click & Go', 'active' => 'destinations']);
+        $this->view('destination/liste', compact('destinations'), ['title' => 'Destinations - Click & Go', 'active' => 'destinations']);
     }
 }

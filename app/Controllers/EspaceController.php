@@ -25,7 +25,7 @@ class EspaceController extends Controller
             error_log('Espace client : ' . $e->getMessage());
             $erreurDb = "Impossible de charger vos données pour le moment.";
         }
-        $this->view('espace/index', $d + compact('idc', 'prenom', 'nomCli', 'initiales', 'profil', 'voyageurs', 'erreurDb', 'flash'),
+        $this->view('espace/client', $d + compact('idc', 'prenom', 'nomCli', 'initiales', 'profil', 'voyageurs', 'erreurDb', 'flash'),
             ['title' => 'Click & Go - Mon espace', 'navbar' => false, 'footer' => false, 'site_css' => false, 'fa' => true,
              'styles' => ['css/espace.css'], 'scripts' => ['js/espace.js']]);
     }

@@ -45,8 +45,8 @@ Projet-WEB/
 ## 4. Ajouter une page (exemple : « /contact »)
 
 1. Route : dans `routes/web.php`, ajouter `$router->get('/contact', 'ContactController@index');`
-2. Contrôleur : créer `app/Controllers/ContactController.php` avec une méthode `index()` qui appelle `$this->view('contact/index', ['titre' => 'Contact']);`
-3. Vue : créer `app/Views/contact/index.php` (le header, la navbar et le footer sont ajoutés automatiquement).
+2. Contrôleur : créer `app/Controllers/ContactController.php` avec une méthode `index()` qui appelle `$this->view('contact/contact', ['titre' => 'Contact']);`
+3. Vue : créer `app/Views/contact/contact.php` (le header, la navbar et le footer sont ajoutés automatiquement).
 
 Pour un lien ou une image, toujours passer par `url('contact')` et `asset('img/logo.jpg')` : ça marche quel que soit le dossier du site.
 
@@ -54,9 +54,9 @@ Pour un lien ou une image, toujours passer par `url('contact')` et `asset('img/l
 
 | Adresse | Route (`routes/web.php`) | Contrôleur | Modèle | Vue |
 |---|---|---|---|---|
-| `/guides` | GET | `GuideController@index` | `Guide` | `guides/index.php` |
+| `/guides` | GET | `GuideController@index` | `Guide` | `guides/liste.php` |
 | `/guides/premier-voyage` | GET | `GuideController@show` | `Guide` | `guides/show.php` |
-| `/a-propos` | GET | `AProposController@index` | `APropos` | `a-propos/index.php` |
+| `/a-propos` | GET | `AProposController@index` | `APropos` | `a-propos/a-propos.php` |
 | `/a-propos` (formulaire) | POST | `AProposController@envoyer` | `Contact` | retour vers `/a-propos#contact` |
 
 - Ajouter un guide : copier un bloc dans `Guide::donnees()` (`app/Models/Guide.php`) et changer son identifiant. Rien d'autre à toucher.

@@ -18,7 +18,7 @@ class AProposController extends Controller
         $prenom    = $retour['prenom'] ?? null;
         $envoye    = $prenom !== null;
 
-        $this->view('a-propos/index', [
+        $this->view('a-propos/a-propos', [
             'escales'     => APropos::escales(),
             'equipage'    => APropos::equipage(),
             'coordonnees' => APropos::coordonnees(),
